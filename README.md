@@ -1,8 +1,15 @@
-# open-resume-kit
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-horizontal-dark.svg" />
+    <img alt="Open Resume Kit" src="assets/brand/logo-horizontal.svg" width="420" />
+  </picture>
+</p>
 
 **Your resume, exactly one page, every time.** Drop in a JSON file and get a clean, ATS-friendly A4 resume. Too long or broken? It tells you what to fix before you ever see a bad page.
 
-One template. No server, no UI (yet). HTML and PDF. A UI and an API are planned (see `ROADMAP.md`).
+One template. HTML and PDF. A UI and an API are planned (see `ROADMAP.md`).
+
+**Try it in your browser:** https://ahmedsasuhail.github.io/open-resume-kit/ (the editor runs entirely in your browser; nothing is uploaded; it works on phones too).
 
 ## Quick start
 
@@ -18,6 +25,11 @@ For a PDF, install Chromium once, then export:
     npx playwright install chromium
     npm run pdf
     # writes out/resume.pdf
+
+Or edit as JSON in the browser, with live preview and checks (field-by-field editing is planned):
+
+    npm run dev
+    # open http://127.0.0.1:5173
 
 ## Your data
 
@@ -37,19 +49,22 @@ If anything is wrong, the build prints every problem and writes nothing. Exit co
 
 ## Scripts
 
-| Command                             | What it does                                              |
-| ----------------------------------- | --------------------------------------------------------- |
-| `npm run build`                     | Validate `data/resume.json` and write `dist/resume.html`  |
-| `npm run build -- in.json out.html` | Same, with your own paths                                 |
-| `npm run pdf`                       | Write `out/resume.pdf` (one page, selectable text)        |
-| `npm run calibrate`                 | Check the page estimate against real Chromium             |
-| `npm test`                          | Run the tests                                             |
-| `npm run typecheck`                 | TypeScript check                                          |
-| `npm run schema`                    | Regenerate `schema/resume.schema.json`                    |
-| `npm run format` / `format:check`   | Prettier                                                  |
-| `npm run check`                     | typecheck + test + format:check (run before every commit) |
+| Command                             | What it does                                               |
+| ----------------------------------- | ---------------------------------------------------------- |
+| `npm run build`                     | Validate `data/resume.json` and write `dist/resume.html`   |
+| `npm run build -- in.json out.html` | Same, with your own paths                                  |
+| `npm run dev`                       | Local editor with live preview, errors and page-fill meter |
+| `npm run pdf`                       | Write `out/resume.pdf` (one page, selectable text)         |
+| `npm run calibrate`                 | Check the page estimate against real Chromium              |
+| `npm test`                          | Run the tests                                              |
+| `npm run typecheck`                 | TypeScript check                                           |
+| `npm run schema`                    | Regenerate `schema/resume.schema.json`                     |
+| `npm run format` / `format:check`   | Prettier                                                   |
+| `npm run check`                     | typecheck + test + format:check (run before every commit)  |
 
 ## Privacy
+
+The local editor runs only on your machine (127.0.0.1). Nothing is uploaded. It keeps your last text in this browser's local storage so a reload does not lose it. Clear site data for 127.0.0.1:5173 to remove it, and do not use it on a shared computer with real data.
 
 Resume files contain a phone number and an email. `data/resume.json`, `data/jobs/`, `dist/`, `out/` and any `.pdf` are gitignored. The committed example is fictional.
 
@@ -59,4 +74,4 @@ Resume files contain a phone number and an email. `data/resume.json`, `data/jobs
 
 ## Docs
 
-`CLAUDE.md` (rules and commands) | `ROADMAP.md` (plan) | `docs/ARCHITECTURE.md` | `docs/CONTENT-GUIDELINES.md` | `docs/DESIGN.md` | `docs/DECISIONS.md`
+`CLAUDE.md` (rules and commands) | `ROADMAP.md` (plan) | `docs/ARCHITECTURE.md` | `docs/CONTENT-GUIDELINES.md` | `docs/DESIGN.md` | `docs/BRAND.md` | `docs/DECISIONS.md`

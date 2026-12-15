@@ -18,11 +18,13 @@
   "type": "module",
   "scripts": {
     "build": "tsx src/build.ts",
-    "test": "tsx --test \"src/**/*.test.ts\"",
+    "test": "tsx --test \"src/**/*.test.ts\" \"app/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "schema": "tsx src/generate-schema.ts",
     "pdf": "tsx src/pdf.ts",
     "calibrate": "tsx src/calibrate.ts",
+    "dev": "vite",
+    "build:app": "vite build",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run typecheck && npm test && npm run format:check"
@@ -48,6 +50,7 @@
     "playwright": "^1.66.0",
     "prettier": "^3.10.3",
     "tsx": "^4.23.16",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4"
   }
 }

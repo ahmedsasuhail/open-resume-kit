@@ -5,3 +5,4 @@ package-lock.json
 schema/resume.schema.json
 src/metrics.ts
 design
+dist-app

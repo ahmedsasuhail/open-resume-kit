@@ -1,0 +1,585 @@
+@font-face {
+  font-family: "Inter";
+  font-weight: 400;
+  src: url("../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  font-weight: 500;
+  src: url("../node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  font-weight: 600;
+  src: url("../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  --accent: #1f3a5f;
+  --accent-soft: #e8eef6;
+  --ink: #1b2430;
+  --muted: #6b7684;
+  --line: #dde2e9;
+  --surface: #ffffff;
+  --canvas: #f2f4f8;
+  --ok: #1f7a4d;
+  --ok-soft: #e6f4ec;
+  --warn: #9a6a12;
+  --bad: #b42318;
+  --bad-soft: #fdecea;
+  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  font:
+    14px/1.4 Inter,
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: var(--canvas);
+}
+button {
+  font: inherit;
+}
+
+/* Top bar: navy, the same accent as the resume itself */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 16px;
+  height: 52px;
+  background: var(--accent);
+  color: #fff;
+  flex: none;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.3px;
+}
+.brand b {
+  color: #5fd39b;
+  font-weight: 700;
+}
+.modes {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.mode {
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.75);
+  cursor: pointer;
+}
+.mode.active {
+  background: #fff;
+  color: var(--accent);
+  font-weight: 600;
+}
+.mode:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+.mode em {
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.18);
+  font-style: normal;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.actions {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+}
+.actions button {
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 6px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+.actions button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+}
+.actions .primary {
+  background: #fff;
+  color: var(--accent);
+  border-color: #fff;
+  font-weight: 600;
+}
+.actions .primary:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+.actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+button:focus-visible,
+.error-item:focus-visible {
+  outline: 2px solid #8fb4e8;
+  outline-offset: 2px;
+}
+
+/* Two panes */
+.split {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(340px, 5fr) 6fr;
+  gap: 12px;
+  padding: 12px;
+}
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  background: #fafbfc;
+  flex: none;
+}
+.pane-title {
+  font-weight: 600;
+  font-size: 12.5px;
+}
+.muted {
+  color: var(--muted);
+  font-weight: 400;
+  margin-left: 6px;
+}
+
+.head-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.toggle {
+  padding: 2px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.toggle[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.chip {
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.chip.ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.chip.bad {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+/* Editor with line numbers */
+.editor {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+#gutter,
+#json {
+  margin: 0;
+  padding: 12px 0;
+  font: 12.5px/20px var(--mono);
+}
+#gutter {
+  flex: none;
+  width: 46px;
+  padding-right: 10px;
+  overflow: hidden;
+  text-align: right;
+  color: #a3acb8;
+  background: #fafbfc;
+  border-right: 1px solid var(--line);
+  user-select: none;
+}
+#json {
+  flex: 1;
+  min-width: 0;
+  padding-left: 12px;
+  padding-right: 12px;
+  border: 0;
+  resize: none;
+  outline: none;
+  overflow: auto;
+  white-space: pre;
+  color: var(--ink);
+  tab-size: 2;
+}
+/* Word wrap is on by default. The line numbers follow the wrapped lines (see drawGutter in main.ts). */
+.editor.wrap #json {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  overflow-x: hidden;
+}
+/* A hidden copy of the editor text, used only to measure how tall each wrapped line is. */
+#mirror {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  margin: 0;
+  padding: 12px;
+  visibility: hidden;
+  pointer-events: none;
+  font: 12.5px/20px var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  tab-size: 2;
+}
+#gutter .bad {
+  color: var(--bad);
+  font-weight: 700;
+}
+
+/* Problems */
+.problems {
+  flex: none;
+  max-height: 38%;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+.problems[hidden] {
+  display: none;
+}
+#errors {
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  overflow: auto;
+}
+.error-item {
+  display: block;
+  width: 100%;
+  margin: 0 0 4px;
+  padding: 7px 10px;
+  text-align: left;
+  border: 1px solid #f3c6c1;
+  border-radius: 6px;
+  background: var(--bad-soft);
+  color: var(--ink);
+  cursor: pointer;
+}
+.error-item:hover {
+  border-color: var(--bad);
+}
+.error-item code {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--bad);
+  font: 600 11.5px/18px var(--mono);
+}
+.error-item .go {
+  float: right;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Preview */
+.fill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.meter {
+  width: 120px;
+  height: 8px;
+  border-radius: 4px;
+  background: #e3e7ee;
+  overflow: hidden;
+}
+#meter-bar {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 4px;
+  background: var(--ok);
+  transition:
+    width 0.2s ease,
+    background-color 0.2s ease;
+}
+#meter-bar.warn {
+  background: #d69e2e;
+}
+#meter-bar.over {
+  background: var(--bad);
+}
+.desk {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background-color: #e9edf3;
+  background-image: radial-gradient(#d3d9e3 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+#sheet {
+  margin: 0 auto;
+  transform-origin: top left;
+}
+.preview-pane {
+  position: relative;
+}
+/* Zoom controls float over the bottom of the preview, within thumb reach on a phone */
+.zoombar {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 4px 16px rgba(20, 30, 50, 0.18);
+}
+.zoombar[hidden] {
+  display: none;
+}
+.zoombar button {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.zoombar button:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+.zoombar button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.zoombar .fit {
+  font-size: 13px;
+  font-weight: 600;
+}
+.zoombar .fit[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+#zoom-label {
+  min-width: 46px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+#preview {
+  display: block;
+  width: 842px;
+  height: 1171px;
+  border: 0;
+}
+#blocked {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 24px;
+  text-align: center;
+  background: rgba(242, 244, 248, 0.88);
+  backdrop-filter: blur(2px);
+  color: var(--bad);
+}
+#blocked span {
+  max-width: 340px;
+  color: var(--muted);
+}
+#blocked[hidden] {
+  display: none;
+}
+.drop #editor {
+  outline: 2px dashed var(--accent);
+  outline-offset: -6px;
+}
+
+.views {
+  display: none;
+}
+.pane-head .fill {
+  margin-left: auto;
+}
+
+/* Tablet and phone: one pane at a time, switched with Edit / Preview tabs */
+@media (max-width: 900px) {
+  body {
+    height: 100dvh;
+  }
+  .bar {
+    flex-wrap: wrap;
+    height: auto;
+    gap: 8px 12px;
+    padding: 8px 12px;
+    padding-top: calc(8px + env(safe-area-inset-top));
+  }
+  .modes {
+    display: none;
+  }
+  .views {
+    display: flex;
+    margin-left: auto;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .view {
+    min-height: 40px;
+    padding: 4px 16px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.8);
+    cursor: pointer;
+  }
+  .view.active {
+    background: #fff;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  /* A small red count on the Edit tab when there are problems, so they are not missed on the Preview tab */
+  .view[data-count]:not([data-count="0"])::after {
+    content: attr(data-count);
+    margin-left: 6px;
+    padding: 0 6px;
+    border-radius: 9px;
+    background: var(--bad);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  /* Buttons wrap onto a second row so none (especially Print / PDF) is hidden off-screen */
+  .actions {
+    order: 3;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    margin-left: 0;
+  }
+  .actions button {
+    flex: 1 0 auto;
+    min-height: 40px;
+    padding: 6px 12px;
+    white-space: nowrap;
+  }
+  .split {
+    display: block;
+    padding: 8px;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+  .split > .pane {
+    height: 100%;
+  }
+  body[data-view="edit"] .preview-pane,
+  body[data-view="preview"] .editor-pane {
+    display: none;
+  }
+  /* 16 px stops iOS from zooming the page when the editor is focused */
+  #gutter,
+  #json,
+  #mirror {
+    font-size: 16px;
+    line-height: 24px;
+  }
+  .zoombar {
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+  .zoombar button {
+    min-width: 44px;
+    height: 44px;
+  }
+  #gutter {
+    width: 40px;
+    padding-right: 8px;
+  }
+  .error-item {
+    padding: 10px 12px;
+  }
+  .fill {
+    font-size: 11.5px;
+  }
+  .fill .detail {
+    display: none;
+  }
+  .meter {
+    width: 70px;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand span {
+    font-size: 14px;
+  }
+  .pane-title .muted,
+  .meter {
+    display: none;
+  }
+}

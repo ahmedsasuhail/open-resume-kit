@@ -16,7 +16,7 @@ Goal: a working local tool and a clean repo.
 
 Done when: owner runs `npm run build` on their real data and the page looks right.
 
-## V2: PDF export (CURRENT)
+## V2: PDF export (done)
 
 Goal: `npm run pdf` writes `out/resume.pdf`.
 
@@ -28,15 +28,22 @@ Goal: `npm run pdf` writes `out/resume.pdf`.
 
 Done when: PDF is one page, text is selectable, fonts look the same as the HTML.
 
-## V3: local UI
+## V3: local UI (CURRENT)
 
 Goal: edit data and see the resume change live, with all checks.
 
-- Vite app, run locally (`npm run dev`).
-- JSON editor first (form later). Live preview in an iframe using `renderResume`.
-- Validation runs in the browser with the **same** `parseResume`. Show errors next to the field path and a **page-fill meter** (estimate vs limit).
-- Buttons: load file, download JSON, download PDF (calls V2 or the browser print).
-  Done when: invalid data cannot be previewed as if it were fine, and fixing it updates the preview at once.
+- [x] Vite app, run locally (`npm run dev`)
+- [x] "Edit as JSON" mode: editor with line numbers, Format, drag and drop. Live preview in an iframe using `renderResume`. The preview reloads 150 ms after the last keystroke, and not at all if the page did not change
+- [x] Validation in the browser with the **same** `parseResume`. Problems list the field path, and clicking one jumps to that place in the JSON. Page-fill meter (estimate vs limit)
+- [x] Mobile layout: Edit / Preview tabs on screens up to 900 px, problem count on the Edit tab, 40 px tap targets
+- [x] Word wrap in the editor, on by default, with a Wrap toggle (the choice is remembered). Line numbers follow wrapped lines
+- [x] Preview zoom bar: minus, plus, percentage and Fit (25% to 200%). Ctrl or Cmd + scroll also zooms, which covers a laptop trackpad pinch. Pinch on a touch screen is not built yet
+- [x] Invalid data is never previewed as if it were fine: the preview is covered and Print is disabled
+- [x] Buttons: load file, load example, download JSON, print / save as PDF (browser print dialog)
+- [ ] "Edit fields" mode: a form with one input per field, shown as the primary mode. "Edit as JSON" stays as the advanced mode. The mode switch is already in the top bar (disabled, marked "soon")
+- [ ] Download PDF from the UI through the V2 exporter (needs a small local server, so it waits for V4)
+
+Done when: invalid data cannot be previewed as if it were fine, and fixing it updates the preview at once.
 
 ## V4: API and MCP
 
@@ -47,13 +54,15 @@ Goal: let Claude (and scripts) use the kit.
 - Bind to localhost only. No auth needed locally; no data stored.
   Done when: Claude can call `validate_resume`, fix the errors it reports, and get a PDF.
 
-## V5: GitHub Pages demo
+## V5: GitHub Pages (done for the editor)
 
-Goal: a public demo of the template using **fictional sample data only**.
+Goal: a public, free deployment of the editor using **fictional sample data only**.
 
-- The example data is already a fictional person (Jordan Rivera). Keep it that way.
-- GitHub Actions builds and deploys `dist/`. The real data never enters the workflow.
-- Only after V2 is verified. The owner will ask for this explicitly.
+- [x] The example data is a fictional person (Jordan Rivera). Keep it that way
+- [x] `.github/workflows/deploy.yml` builds `app/` and publishes it to GitHub Pages. It runs only when the owner starts it from the Actions tab. The real data never enters the workflow
+- [x] Repository is public (Pages needs it on a free account)
+- [ ] Short notice on the page that text is kept in the browser's local storage only
+- [ ] Optional: a custom domain
 
 ## V6: custom data with the chat assistant
 

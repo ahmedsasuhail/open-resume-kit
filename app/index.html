@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1f3a5f" />
+    <title>Open Resume Kit</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <div class="brand">
+        <img src="/logo-mark.svg" alt="" width="28" height="28" />
+        <span>Open <b>Resume</b> Kit</span>
+      </div>
+
+      <div class="views" role="tablist" aria-label="Show">
+        <button id="view-edit" type="button" role="tab" aria-selected="true" class="view active" data-count="0">
+          Edit
+        </button>
+        <button id="view-preview" type="button" role="tab" aria-selected="false" class="view">Preview</button>
+      </div>
+
+      <div class="modes" role="tablist" aria-label="Editing mode">
+        <button type="button" role="tab" aria-selected="true" class="mode active">Edit as JSON</button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          class="mode"
+          disabled
+          title="Field-by-field editing is planned"
+        >
+          Edit fields <em>soon</em>
+        </button>
+      </div>
+
+      <div class="actions">
+        <button id="load" type="button">Open…</button>
+        <button id="example" type="button">Example</button>
+        <button id="format" type="button" title="Re-indent the JSON">Format</button>
+        <button id="download-json" type="button">Save JSON</button>
+        <button id="print" type="button" class="primary">Print / PDF</button>
+      </div>
+      <input id="file" type="file" accept="application/json,.json" hidden />
+    </header>
+
+    <main class="split">
+      <section class="pane editor-pane" aria-label="JSON editor">
+        <div class="pane-head">
+          <span class="pane-title">resume.json</span>
+          <span class="head-tools">
+            <button id="wrap" type="button" class="toggle" aria-pressed="true" title="Wrap long lines">Wrap</button>
+            <span id="status" class="chip" role="status"></span>
+          </span>
+        </div>
+        <div class="editor wrap" id="editor">
+          <pre id="gutter" aria-hidden="true"></pre>
+          <div id="mirror" aria-hidden="true"></div>
+          <textarea id="json" spellcheck="false" wrap="off" aria-label="Resume JSON"></textarea>
+        </div>
+        <div id="problems" class="problems" hidden>
+          <div class="pane-head"><span class="pane-title" id="problems-title"></span></div>
+          <ul id="errors"></ul>
+        </div>
+      </section>
+
+      <section class="pane preview-pane" aria-label="Preview">
+        <div class="pane-head">
+          <span class="pane-title">Preview <span class="muted">A4 · 794 × 1123 px</span></span>
+          <span class="fill">
+            <span id="meter-label"></span>
+            <span class="meter"><span id="meter-bar"></span></span>
+          </span>
+        </div>
+        <div class="desk" id="desk">
+          <div id="sheet"><iframe id="preview" title="Resume preview"></iframe></div>
+          <div id="blocked" hidden>
+            <strong>Preview paused</strong>
+            <span>Fix the problems on the left. The resume appears here as soon as the data is valid.</span>
+          </div>
+        </div>
+        <div class="zoombar" id="zoombar" role="group" aria-label="Zoom">
+          <button id="zoom-out" type="button" aria-label="Zoom out">&minus;</button>
+          <span id="zoom-label" aria-live="polite">100%</span>
+          <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+          <button id="zoom-fit" type="button" class="fit" aria-pressed="true" title="Fit the page to the width">
+            Fit
+          </button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
