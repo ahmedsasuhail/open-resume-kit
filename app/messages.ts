@@ -17,6 +17,21 @@ const sentence = (text: string): string => {
   return /[.!?]$/.test(first) ? first : `${first}.`;
 };
 
+/** The schema says "bullets" and "rows"; the form calls them what the person sees on screen. */
+const NAMES: Record<string, string> = {
+  bullet: "achievement",
+  bullets: "achievements",
+  row: "skill group",
+  rows: "skill groups",
+  entry: "entry",
+  entries: "entries",
+  role: "role",
+  roles: "roles",
+  item: "item",
+  items: "items",
+};
+const nameFor = (word: string): string => NAMES[word] ?? word;
+
 /** One entry: a pattern for the checker's message, and the wording to show instead. */
 const RULES: [RegExp, (match: RegExpExecArray, context: ProblemContext) => string][] = [
   [/^must not be empty$/, () => "This can't be left empty."],
@@ -48,14 +63,13 @@ const RULES: [RegExp, (match: RegExpExecArray, context: ProblemContext) => strin
   [/^must not be before the start year$/, () => "The end year can't be earlier than the start year."],
   [
     /^only the newest \(first\) role can end in "Present"$/,
-    () => 'Only the first (newest) role can be "Present". Untick it, or move this role to the top.',
+    () => 'Only your newest role can be marked "I currently work here". Untick it, or move this role to the top.',
   ],
   [
     /^roles must be listed newest first$/,
     () => "Roles go newest first, but this one starts later than the role above it. Move it up.",
   ],
   [/^must not contain emoji/, () => "Remove emoji, hidden characters and the < and > characters."],
-  [/^must not have extra spaces/, () => "Remove extra spaces: at the start, at the end, or two in a row."],
   [
     /^must not contain a word longer than (\d+) characters$/,
     (m) => `One word is longer than ${m[1]} characters. Check for a missing space.`,
@@ -68,8 +82,8 @@ const RULES: [RegExp, (match: RegExpExecArray, context: ProblemContext) => strin
   [/^must be a whole year$/, () => "Enter a whole year, like 2017."],
   [/^must be (\d+) or later$/, (m) => `Enter a year from ${m[1]} onwards.`],
   [/^must be (\d+) or earlier$/, (m) => `Enter a year up to ${m[1]}.`],
-  [/^needs at least (\d+) (.+)$/, (m) => `Add at least ${m[1]} ${m[2]}.`],
-  [/^can have at most (\d+) (.+)$/, (m) => `You can have at most ${m[1]} ${m[2]}. Remove one.`],
+  [/^needs at least (\d+) (.+)$/, (m) => `Add at least ${m[1]} ${nameFor(m[2]!)}.`],
+  [/^can have at most (\d+) (.+)$/, (m) => `You can have at most ${m[1]} ${nameFor(m[2]!)}. Remove one.`],
   [/received undefined/, () => "This is required."], // before the type rules below: it is the more specific one
   [/expected number/, () => "Enter a number."],
   [/expected string/, () => "This should be text."],
@@ -99,4 +113,21 @@ export function readPageProblem(detail: string): PageProblem {
   if (!match) return { over: null, lines: null };
   const over = Number(match[1]);
   return { over, lines: Math.max(1, Math.ceil(over / BODY_LINE_PX)) };
+}
+
+/**
+ * A friendly line for a JSON typo. Browsers word these differently ("... at position 12 (line 3 column 5)"),
+ * so it uses the line and column when the browser gives them and otherwise says it more simply.
+ */
+export function describeSyntaxProblem(browserMessage: string): string {
+  const where = /line (\d+) column (\d+)/.exec(browserMessage);
+  const place = where ? ` near line ${where[1]}, column ${where[2]}` : "";
+  return `The JSON has a typo${place}. Look for a missing comma, quote or bracket, or a stray character.`;
+}
+
+/** The one-page problem as a sentence, for places without room for a banner. Null for any other message. */
+export function describePageProblem(detail: string): string | null {
+  const { over, lines } = readPageProblem(detail);
+  if (over === null) return null;
+  return `Too long for one page: about ${over} px over, roughly ${lines} line${lines === 1 ? "" : "s"}. Shorten the summary, remove the weakest achievement of the oldest role, then shorten the longest ones.`;
 }
