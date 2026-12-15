@@ -1,7 +1,7 @@
 {
   "name": "open-resume-kit",
   "version": "0.1.0",
-  "description": "Your resume, exactly one page, every time. Drop in a JSON file and get a clean, ATS-friendly A4 resume. Too long or broken? It tells you what to fix before you ever see a bad page.",
+  "description": "Your resume, exactly one page, every time. Fill in a form, get a clean, ATS-friendly A4 resume, and a plain-English note on what to trim if it runs long. Free, private, runs in your browser.",
   "keywords": [
     "resume",
     "cv",
@@ -37,7 +37,7 @@
   "engines": {
     "node": ">=22"
   },
-  "homepage": "https://github.com/ahmedsasuhail/open-resume-kit#readme",
+  "homepage": "https://ahmedsasuhail.github.io/open-resume-kit/",
   "bugs": {
     "url": "https://github.com/ahmedsasuhail/open-resume-kit/issues"
   },

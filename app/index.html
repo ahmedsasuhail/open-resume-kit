@@ -3,15 +3,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#1f3a5f" />
-    <title>Open Resume Kit</title>
+    <meta name="theme-color" content="#ffffff" />
+    <meta
+      name="description"
+      content="Your resume, exactly one page, every time. Free, private and ATS-friendly. Everything runs in your browser."
+    />
+    <title>Open Resume Kit: your resume, exactly one page</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
     <header class="bar">
       <div class="brand">
-        <img src="/logo-mark.svg" alt="" width="28" height="28" />
+        <img src="/logo-mark.svg" alt="" width="32" height="32" />
         <span>Open <b>Resume</b> Kit</span>
       </div>
 
@@ -21,29 +25,118 @@
         </button>
         <button id="view-preview" type="button" role="tab" aria-selected="false" class="view">Preview</button>
       </div>
+
       <div class="actions">
-        <button id="load" type="button">Open…</button>
-        <button id="example" type="button">Example</button>
-        <button id="format" type="button" title="Re-indent the JSON">Format</button>
-        <button id="download-json" type="button">Save JSON</button>
-        <button id="print" type="button" class="primary">Print / PDF</button>
+        <button id="load" type="button" class="btn grow" title="Open a resume .json file from your computer">
+          Import JSON
+        </button>
+
+        <div class="menu">
+          <button
+            id="tools-btn"
+            type="button"
+            class="btn ghost grow"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-controls="tools-list"
+          >
+            Tools <span class="caret" aria-hidden="true">▼</span>
+          </button>
+          <ul id="tools-list" class="menu-list" role="menu" hidden>
+            <li role="none" class="menu-group">Helpers</li>
+            <li role="none">
+              <button id="tool-example" type="button" class="menu-item" role="menuitem">
+                Load example data <small>Replaces your text with a fictional resume to play with</small>
+              </button>
+            </li>
+            <li role="none">
+              <button id="tool-format" type="button" class="menu-item" role="menuitem">
+                Format JSON <small>Tidies the indentation. Works in JSON view</small>
+              </button>
+            </li>
+            <li role="none">
+              <button id="tool-restore" type="button" class="menu-item" role="menuitem">
+                Restore last working version <small>Brings back the last resume that passed every check</small>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <span class="sep" aria-hidden="true"></span>
+
+        <div class="menu end">
+          <button
+            id="save-btn"
+            type="button"
+            class="btn primary grow"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-controls="save-list"
+          >
+            Save <span class="caret" aria-hidden="true">▼</span>
+          </button>
+          <ul id="save-list" class="menu-list" role="menu" hidden>
+            <li role="none">
+              <button id="save-pdf" type="button" class="menu-item" role="menuitem">
+                Save as PDF <small>Opens the print dialog. Pick "Save as PDF", A4, margins None</small>
+              </button>
+            </li>
+            <li role="none">
+              <button id="save-json" type="button" class="menu-item" role="menuitem">
+                Download as JSON <small>Your data, so you can reopen it later with Import JSON</small>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <span class="sep" aria-hidden="true"></span>
+
+        <a
+          id="github"
+          class="btn ghost"
+          href="https://github.com/ahmedsasuhail/open-resume-kit"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Source code on GitHub"
+          title="Source code on GitHub"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"
+            />
+          </svg>
+          <span class="lbl">GitHub</span>
+        </a>
+        <button
+          id="help"
+          type="button"
+          class="btn ghost"
+          aria-label="Tips and a note from the developer"
+          title="Tips and a note from the developer"
+        >
+          <span aria-hidden="true">?</span>
+        </button>
       </div>
       <input id="file" type="file" accept="application/json,.json" hidden />
     </header>
 
     <main class="split">
-      <section class="pane editor-pane" aria-label="Editor" data-mode="fields">
+      <section class="pane editor-pane" aria-label="Editor" data-mode="form">
         <div class="pane-head">
-          <div class="modes" role="tablist" aria-label="Editing mode">
-            <button id="mode-fields" type="button" role="tab" aria-selected="true" class="mode active">
-              <span class="wide">Edit fields</span><span class="narrow">Fields</span>
-            </button>
-            <button id="mode-json" type="button" role="tab" aria-selected="false" class="mode">
-              <span class="wide">Edit as JSON</span><span class="narrow">JSON</span>
-            </button>
+          <div class="modes" role="tablist" aria-label="How to edit">
+            <button id="mode-form" type="button" role="tab" aria-selected="true" class="mode active">Form</button>
+            <button id="mode-json" type="button" role="tab" aria-selected="false" class="mode">JSON</button>
           </div>
           <span class="head-tools">
-            <button id="wrap" type="button" class="toggle" aria-pressed="true" title="Wrap long lines">Wrap</button>
+            <button
+              id="wrap"
+              type="button"
+              class="toggle"
+              aria-pressed="true"
+              title="Wrap long lines so you never scroll sideways"
+            >
+              Wrap lines <span class="state" aria-hidden="true">On</span>
+            </button>
             <span id="status" class="chip" role="status"></span>
           </span>
         </div>
@@ -54,16 +147,25 @@
             <span class="meter"><span id="meter-bar-2"></span></span>
           </span>
           <span id="fields-note" class="fields-note" hidden></span>
-          <button id="first-problem" type="button" class="link" hidden>Show first problem</button>
+          <span class="bar-actions">
+            <button id="restore-form" type="button" class="restore" hidden>Restore last working version</button>
+            <button id="first-problem" type="button" class="link" hidden>Show first problem</button>
+          </span>
         </div>
         <div id="fields" class="fields"></div>
         <div class="editor wrap" id="editor">
           <pre id="gutter" aria-hidden="true"></pre>
           <div id="mirror" aria-hidden="true"></div>
-          <textarea id="json" spellcheck="false" wrap="off" aria-label="Resume JSON"></textarea>
+          <div class="code">
+            <pre id="highlight" aria-hidden="true"></pre>
+            <textarea id="json" spellcheck="false" wrap="off" aria-label="Resume JSON"></textarea>
+          </div>
         </div>
         <div id="problems" class="problems" hidden>
-          <div class="pane-head"><span class="pane-title" id="problems-title"></span></div>
+          <div class="problems-head">
+            <span class="pane-title" id="problems-title"></span>
+            <button id="restore-json" type="button" class="restore" hidden>Restore last working version</button>
+          </div>
           <ul id="errors"></ul>
         </div>
       </section>
@@ -93,6 +195,117 @@
         </div>
       </section>
     </main>
+
+    <footer class="foot">
+      <span>Free for personal use. Nothing you type ever leaves your browser.</span>
+      <span>
+        Built by
+        <a href="https://github.com/ahmedsasuhail" target="_blank" rel="noopener noreferrer">@ahmedsasuhail</a>
+      </span>
+      <a href="https://github.com/ahmedsasuhail/open-resume-kit" target="_blank" rel="noopener noreferrer">
+        Source on GitHub
+      </a>
+    </footer>
+
+    <dialog id="welcome" class="modal" aria-labelledby="welcome-title">
+      <div class="modal-hero">
+        <img src="/logo-mark.svg" alt="" width="48" height="48" />
+        <div>
+          <h2 id="welcome-title">Welcome to Open Resume Kit</h2>
+          <p>Your resume, exactly one page, every time.</p>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="dev-note">
+          <strong>A note from the developer</strong>
+          <p>
+            This tool is <b>free to use</b>: no sign-up, no ads, no tracking. I built it because getting a resume onto
+            one page should not take an evening of nudging margins.
+          </p>
+          <p>
+            If it saves you that evening, a star on GitHub would make my day, and so would telling a friend who is job
+            hunting.
+          </p>
+          <p class="sign">Happy job hunting. Go get that interview. - @ahmedsasuhail</p>
+        </div>
+
+        <h3>Good to know</h3>
+        <ul class="tips">
+          <li>
+            <span class="dot">1</span>
+            <span>
+              <b>It is private.</b> Everything runs in your browser and nothing is uploaded. Your text is kept in this
+              browser's local storage so a reload does not lose it. On a shared computer, clear the site data when you
+              finish.
+            </span>
+          </li>
+          <li>
+            <span class="dot">2</span>
+            <span>
+              <b>Form or JSON.</b> Fill in the form, or switch to JSON to edit the raw data with colours. Both edit the
+              same resume and stay in sync.
+            </span>
+          </li>
+          <li>
+            <span class="dot">3</span>
+            <span>
+              <b>One page, enforced.</b> The meter shows how full the page is. If it overflows you get a note on what to
+              trim, and the preview pauses until it fits.
+            </span>
+          </li>
+          <li>
+            <span class="dot">4</span>
+            <span>
+              <b>Save as PDF.</b> Choose Save, then Save as PDF. In the print dialog pick "Save as PDF", paper A4 and
+              margins None.
+            </span>
+          </li>
+          <li>
+            <span class="dot">5</span>
+            <span>
+              <b>Oops-proof.</b> Broke something? Tools, then "Restore last working version" brings back the last resume
+              that passed every check.
+            </span>
+          </li>
+          <li>
+            <span class="dot">6</span>
+            <span>
+              <b>Little quirks.</b> Extra spaces and line breaks are tidied for you. Only your newest role can say "I
+              currently work here". New empty items stay quiet until you type. In the preview, drag to move around and
+              hold Ctrl and scroll to zoom.
+            </span>
+          </li>
+        </ul>
+        <p class="fine">
+          Free for personal and non-commercial use under the PolyForm Noncommercial license. Want to use it for
+          business? Please get in touch first.
+        </p>
+      </div>
+      <div class="modal-actions">
+        <span class="spacer"></span>
+        <a
+          class="btn"
+          href="https://github.com/ahmedsasuhail/open-resume-kit"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          ★ Star on GitHub
+        </a>
+        <button id="welcome-ok" type="button" class="btn primary" autofocus>Got it, let's build</button>
+      </div>
+    </dialog>
+
+    <dialog id="confirm" class="modal small" aria-labelledby="confirm-title">
+      <div class="modal-body">
+        <h2 id="confirm-title"></h2>
+        <p id="confirm-body"></p>
+      </div>
+      <div class="modal-actions">
+        <button id="confirm-cancel" type="button" class="btn">Cancel</button>
+        <button id="confirm-ok" type="button" class="btn primary"></button>
+      </div>
+    </dialog>
+
     <script type="module" src="./main.ts"></script>
   </body>
 </html>

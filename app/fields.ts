@@ -65,7 +65,7 @@ export interface Fields {
 }
 
 /** Problems worth showing at once, even while the person is still typing in the field. */
-const SHOW_WHILE_TYPING = /^must be at most|^must not contain|^must not have extra/;
+const SHOW_WHILE_TYPING = /^must be at most|^must not contain/;
 
 export function createFields(root: HTMLElement, onChange: (model: Model) => void): Fields {
   let model: Model = {};
@@ -140,24 +140,35 @@ export function createFields(root: HTMLElement, onChange: (model: Model) => void
     };
     showCount();
 
-    input.addEventListener("input", () => {
-      const raw = input.value;
-      touched.add(key);
+    /** Write what is in the box into the data. */
+    const store = (raw: string) => {
       if (type === "number") {
         if (raw === "") removeAt(model, path);
         else setAt(model, path, Number(raw));
-      } else if (optional && raw === "") {
+      } else if (optional && raw.trim() === "") {
         removeAt(model, path); // an empty optional field is left out of the JSON
       } else {
         setAt(model, path, raw);
       }
       showCount();
       changed();
+    };
+    input.addEventListener("input", () => {
+      touched.add(key);
+      store(input.value);
     });
     input.addEventListener("focus", () => (focusedKey = key));
     input.addEventListener("blur", () => {
       if (focusedKey === key) focusedKey = null;
       touched.add(key);
+      // Spaces and line breaks around and inside the text are tidied up, not reported as problems.
+      if (type !== "number" && type !== "month") {
+        const tidied = input.value.replace(/\s+/g, " ").trim();
+        if (tidied !== input.value) {
+          input.value = tidied;
+          store(tidied);
+        }
+      }
       applyProblems(); // problems for this field are shown once the person has left it
     });
 
@@ -172,14 +183,14 @@ export function createFields(root: HTMLElement, onChange: (model: Model) => void
     );
   }
 
-  /** A card with a title, shown for each item of a list, with move and remove buttons. */
-  function card(title: string, path: Path, tools: Child[], ...body: Child[]): HTMLElement {
+  /** A card for one item of a list, with move and remove buttons. The label is for screen readers only. */
+  function card(label: string, path: Path, tools: Child[], ...body: Child[]): HTMLElement {
     return register(
       path,
       h(
         "div",
-        { class: "card" },
-        h("div", { class: "card-head" }, h("strong", {}, title), h("span", { class: "tools" }, ...tools)),
+        { class: "card", role: "group", "aria-label": label },
+        h("div", { class: "card-head" }, h("span", { class: "tools" }, ...tools)),
         ...body,
       ),
     );
@@ -245,18 +256,23 @@ export function createFields(root: HTMLElement, onChange: (model: Model) => void
   function basics(): HTMLElement {
     const at = (key: string): Path => ["basics", key];
     return section(
-      "Basics",
+      "Basic information",
       ["basics"],
+      h(
+        "p",
+        { class: "note" },
+        "The part recruiters read first. Double-check your own name; it happens more than you'd think.",
+      ),
       h(
         "div",
         { class: "grid cols-2" },
-        text({ label: "Full name", path: at("name") }),
-        text({ label: "Job title", path: at("title") }),
-        text({ label: "Email", path: at("email"), type: "email" }),
-        text({ label: "Phone", path: at("phone"), type: "tel", placeholder: "+351 910 000 000" }),
+        text({ label: "Full name", path: at("name"), placeholder: "Jane Doe" }),
+        text({ label: "Job title", path: at("title"), placeholder: "Software Engineer" }),
+        text({ label: "Email", path: at("email"), type: "email", placeholder: "jane.doe@example.com" }),
+        text({ label: "Phone", path: at("phone"), type: "tel", placeholder: "+1 555 010 0000" }),
         text({ label: "Location", path: at("location"), placeholder: "City, Country", width: "full" }),
-        text({ label: "LinkedIn", path: at("linkedin"), placeholder: "https://www.linkedin.com/in/your-name" }),
-        text({ label: "GitHub", path: at("github"), placeholder: "https://github.com/your-name" }),
+        text({ label: "LinkedIn", path: at("linkedin"), placeholder: "https://www.linkedin.com/in/jane-doe" }),
+        text({ label: "GitHub", path: at("github"), placeholder: "https://github.com/jane-doe" }),
       ),
     );
   }
@@ -265,13 +281,28 @@ export function createFields(root: HTMLElement, onChange: (model: Model) => void
     return section(
       "Summary",
       ["summary"],
-      h("p", { class: "note" }, "Two or three lines: who you are, years of experience, main stack, one focus."),
-      text({ label: "Your summary", path: ["summary"], multiline: true, rows: 4, width: "full" }),
+      h(
+        "p",
+        { class: "note" },
+        "Your elevator pitch in two or three lines: short enough to finish before the lift reaches the top floor.",
+      ),
+      text({
+        label: "Your summary",
+        path: ["summary"],
+        multiline: true,
+        rows: 4,
+        width: "full",
+        placeholder:
+          "Software engineer with 5 years of experience building web products. Strong in TypeScript and the cloud, focused on reliable, well-tested features.",
+      }),
     );
   }
 
-  /** The end date: a month, or "Present" for the current role. Both states have the same size. */
-  function endField(rolePath: Path): HTMLElement {
+  /**
+   * The end date, and the "I currently work here" box under the dates. Ticking it stores "Present", which is
+   * what the resume shows. The date box keeps its size and then reads "Present", so the row does not jump.
+   */
+  function endFields(rolePath: Path): HTMLElement[] {
     const path = [...rolePath, "end"];
     const id = idFor(path);
     const present = getAt(model, path) === "Present";
@@ -307,15 +338,9 @@ export function createFields(root: HTMLElement, onChange: (model: Model) => void
       applyProblems();
     });
 
-    return register(
-      path,
-      h(
-        "div",
-        { class: "field third" },
-        labelRow("End", id, false, h("label", { class: "check", for: `${id}-present` }, toggle, "Present")),
-        input,
-      ),
-    );
+    const field = register(path, h("div", { class: "field third" }, labelRow("End Date", id, false), input));
+    const current = h("label", { class: "check full", for: `${id}-present` }, toggle, "I currently work here");
+    return [field, current];
   }
 
   function role(index: number): HTMLElement {
@@ -323,26 +348,31 @@ export function createFields(root: HTMLElement, onChange: (model: Model) => void
     const at = (key: string): Path => [...base, key];
     const bullets = (getAt(model, at("bullets")) as unknown[] | undefined) ?? [];
     return card(
-      String(getAt(model, at("title")) || "New role"),
+      `Role ${index + 1}`,
       base,
       itemTools(["experience"], index, "role", true),
       h(
         "div",
         { class: "grid cols-6" },
-        text({ label: "Job title", path: at("title") }),
-        text({ label: "Company", path: at("company") }),
-        text({ label: "Location", path: at("location"), width: "third", lead: true }),
-        text({ label: "Start", path: at("start"), type: "month", width: "third" }),
-        endField(base),
+        text({ label: "Job title", path: at("title"), placeholder: "Software Engineer" }),
+        text({ label: "Company", path: at("company"), placeholder: "Acme Inc." }),
+        text({ label: "Location", path: at("location"), placeholder: "City, Country", width: "third", lead: true }),
+        text({ label: "Start Date", path: at("start"), type: "month", width: "third" }),
+        ...endFields(base),
       ),
       register(
         at("bullets"),
         h(
           "div",
           { class: "bullets" },
-          h("div", { class: "subhead" }, "Bullets", h("span", {}, "Start with a verb. One idea each.")),
+          h(
+            "div",
+            { class: "subhead" },
+            h("strong", {}, "Achievements"),
+            h("span", {}, "Open with a verb (Built, Led, Cut) and keep it to one idea each."),
+          ),
           ...bullets.map((_, bulletIndex) => bullet(index, bulletIndex)),
-          addButton(at("bullets"), "bullet", () => ""),
+          addButton(at("bullets"), "achievement", () => ""),
         ),
       ),
     );
@@ -351,12 +381,13 @@ export function createFields(root: HTMLElement, onChange: (model: Model) => void
   function bullet(roleIndex: number, index: number): HTMLElement {
     const listPath: Path = ["experience", roleIndex, "bullets"];
     return text({
-      label: `Bullet ${index + 1}`,
+      label: "Achievement",
       path: [...listPath, index],
       multiline: true,
       rows: 2,
       width: "full",
-      tools: itemTools(listPath, index, "bullet"),
+      placeholder: "Built a feature that cut page load time by 30%",
+      tools: itemTools(listPath, index, "achievement"),
     });
   }
 
@@ -365,7 +396,7 @@ export function createFields(root: HTMLElement, onChange: (model: Model) => void
     return section(
       "Experience",
       ["experience"],
-      h("p", { class: "note" }, "Newest role first. Only the newest role can be marked Present."),
+      h("p", { class: "note" }, "Newest first. Lead with your best work; there is no page two to hide it on."),
       ...roles.map((_, index) => role(index)),
       addButton(["experience"], "role", () => EMPTY.role, "title"),
     );
@@ -376,7 +407,11 @@ export function createFields(root: HTMLElement, onChange: (model: Model) => void
     return section(
       "Skills",
       ["skills"],
-      h("p", { class: "note" }, "One row per group. Separate the items with commas."),
+      h(
+        "p",
+        { class: "note" },
+        "One group per row, items separated by commas. If you would be nervous being quizzed on it, leave it out.",
+      ),
       ...rows.map((row, index) => {
         const base: Path = ["skills", index];
         const itemsPath: Path = [...base, "items"];
@@ -387,7 +422,7 @@ export function createFields(root: HTMLElement, onChange: (model: Model) => void
           type: "text",
           "data-input": "",
           value: Array.isArray(row.items) ? row.items.join(", ") : "",
-          placeholder: "TypeScript, React, AWS",
+          placeholder: "TypeScript, Python, SQL",
           autocomplete: "off",
         });
         input.addEventListener("input", () => {
@@ -416,14 +451,14 @@ export function createFields(root: HTMLElement, onChange: (model: Model) => void
             h(
               "div",
               { class: "grid cols-3" },
-              text({ label: "Group", path: [...base, "label"] }),
+              text({ label: "Group", path: [...base, "label"], placeholder: "Languages" }),
               register(itemsPath, h("div", { class: "field double" }, labelRow("Items", id, false), input)),
             ),
-            h("div", { class: "tools" }, ...itemTools(["skills"], index, "skill row")),
+            h("div", { class: "tools" }, ...itemTools(["skills"], index, "skill group")),
           ),
         );
       }),
-      addButton(["skills"], "skill row", () => EMPTY.skill, "label"),
+      addButton(["skills"], "skill group", () => EMPTY.skill, "label"),
     );
   }
 
@@ -432,17 +467,22 @@ export function createFields(root: HTMLElement, onChange: (model: Model) => void
     return section(
       "Certifications",
       ["certifications"],
+      h("p", { class: "note" }, "Keep the ones you would happily put on a wall. Four is plenty."),
       ...list.map((_, index) => {
         const base: Path = ["certifications", index];
         return card(
-          String(getAt(model, [...base, "name"]) || "New certification"),
+          `Certification ${index + 1}`,
           base,
           itemTools(["certifications"], index, "certification"),
           h(
             "div",
             { class: "grid cols-2" },
-            text({ label: "Name", path: [...base, "name"] }),
-            text({ label: "Short description", path: [...base, "description"] }),
+            text({ label: "Name", path: [...base, "name"], placeholder: "Cloud Practitioner" }),
+            text({
+              label: "Short description",
+              path: [...base, "description"],
+              placeholder: "Foundational cloud skills",
+            }),
           ),
         );
       }),
@@ -455,19 +495,20 @@ export function createFields(root: HTMLElement, onChange: (model: Model) => void
     return section(
       "Education",
       ["education"],
+      h("p", { class: "note" }, "Where it all started. Degree, school and years are enough."),
       ...list.map((_, index) => {
         const base: Path = ["education", index];
         return card(
-          String(getAt(model, [...base, "degree"]) || "New education"),
+          `Education ${index + 1}`,
           base,
           itemTools(["education"], index, "education entry"),
           h(
             "div",
             { class: "grid cols-2" },
-            text({ label: "Degree", path: [...base, "degree"] }),
-            text({ label: "School", path: [...base, "school"] }),
-            text({ label: "Start year", path: [...base, "start"], type: "number", placeholder: "2013" }),
-            text({ label: "End year", path: [...base, "end"], type: "number", placeholder: "2017" }),
+            text({ label: "Degree", path: [...base, "degree"], placeholder: "BSc Computer Science" }),
+            text({ label: "School", path: [...base, "school"], placeholder: "Example University" }),
+            text({ label: "Start year", path: [...base, "start"], type: "number", placeholder: "2015" }),
+            text({ label: "End year", path: [...base, "end"], type: "number", placeholder: "2019" }),
           ),
         );
       }),

@@ -1,4 +1,4 @@
-// Local editor, "Edit as JSON" mode: type or load resume JSON, see problems at once, preview the page.
+// The local editor: fill in a form or edit the JSON, see problems at once, preview the page.
 // Uses the same pure core as the CLI (parseResume, estimateHeight, renderResume). No server, no upload.
 
 import example from "../data/resume.example.json?raw";
@@ -8,10 +8,17 @@ import f600 from "@fontsource/inter/files/inter-latin-600-normal.woff2?url";
 import f700 from "@fontsource/inter/files/inter-latin-700-normal.woff2?url";
 import { renderResume } from "../src/render";
 import { estimateHeight, parseResume } from "../src/schema";
+import { confirmDialog, setupWelcome } from "./dialogs";
 import { createFields } from "./fields";
+import { highlightJson } from "./highlight";
 import { locate, parsePath, syntaxErrorOffset } from "./locate";
+import { setupMenus } from "./menu";
+import { describePageProblem, describeProblem, describeSyntaxProblem } from "./messages";
+import { getAt } from "./paths";
 
 const STORAGE_KEY = "open-resume-kit:json";
+/** The last text that passed every check. "Restore last working version" brings it back. */
+const LAST_GOOD_KEY = "open-resume-kit:last-good";
 /** Wait this long after the last keystroke before reloading the preview. Checks and the meter stay instant. */
 const PREVIEW_DELAY_MS = 150;
 const PAGE_WIDTH_WITH_MARGINS = 842;
@@ -20,6 +27,7 @@ const PAGE_HEIGHT_WITH_MARGINS = 1171;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const editor = $<HTMLTextAreaElement>("json");
 const gutter = $("gutter");
+const highlight = $("highlight");
 const status = $("status");
 const problems = $("problems");
 const problemsTitle = $("problems-title");
@@ -28,10 +36,10 @@ const preview = $<HTMLIFrameElement>("preview");
 const blocked = $("blocked");
 const meterBar = $("meter-bar");
 const meterLabel = $("meter-label");
-const printButton = $<HTMLButtonElement>("print");
+const savePdf = $<HTMLButtonElement>("save-pdf");
 const fileInput = $<HTMLInputElement>("file");
 
-// The browser loads the font files from the dev server instead of embedding them as base64.
+// The browser loads the font files from the server instead of embedding them as base64.
 const fontCss = [
   [400, f400],
   [500, f500],
@@ -45,7 +53,7 @@ const fontCss = [
   .join("\n");
 
 // ---------------------------------------------------------------------------
-// Line numbers
+// The JSON editor: line numbers and colours
 // ---------------------------------------------------------------------------
 
 let badLine: number | null = null;
@@ -91,7 +99,23 @@ function drawGutter() {
       return row;
     }),
   );
+  syncScroll();
+}
+
+/**
+ * The colours live in a <pre> behind the textarea. It must be exactly as wide as the text area inside the
+ * scrollbar, and scrolled to the same place, for the coloured text to sit right under the typed text.
+ */
+function drawHighlight() {
+  highlight.style.width = `${editor.clientWidth}px`;
+  highlight.innerHTML = highlightJson(editor.value);
+  syncScroll();
+}
+
+function syncScroll() {
   gutter.scrollTop = editor.scrollTop;
+  highlight.scrollTop = editor.scrollTop;
+  highlight.scrollLeft = editor.scrollLeft;
 }
 
 function setWrap(on: boolean) {
@@ -100,23 +124,28 @@ function setWrap(on: boolean) {
   editor.wrap = on ? "soft" : "off";
   editorBox.classList.toggle("wrap", on);
   wrapButton.setAttribute("aria-pressed", String(on));
+  wrapButton.querySelector(".state")!.textContent = on ? "On" : "Off";
   drawGutter();
+  drawHighlight();
 }
 wrapButton.addEventListener("click", () => setWrap(!wrapOn));
 // A different width changes where lines wrap, so the line numbers must be measured again.
 // Measuring inside the observer callback would resize things again straight away, so wait for the next frame.
 let redrawFrame = 0;
 new ResizeObserver(() => {
-  if (!wrapOn || mode !== "json") return;
+  if (mode !== "json") return;
   cancelAnimationFrame(redrawFrame);
-  redrawFrame = requestAnimationFrame(drawGutter);
+  redrawFrame = requestAnimationFrame(() => {
+    drawGutter();
+    drawHighlight();
+  });
 }).observe(editor);
 
 function lineOf(offset: number): number {
   return editor.value.slice(0, offset).split("\n").length;
 }
 
-editor.addEventListener("scroll", () => (gutter.scrollTop = editor.scrollTop));
+editor.addEventListener("scroll", syncScroll);
 
 // ---------------------------------------------------------------------------
 // Page-fill meter and problem list
@@ -154,6 +183,13 @@ function jumpTo(start: number, end: number) {
   editor.scrollTop = Math.max(0, top - editor.clientHeight / 3);
 }
 
+/** What a problem is about: how long the text in that field is, and whether it is empty. */
+function contextFor(data: unknown, label: string): { length?: number; empty: boolean } {
+  const value = getAt(data, parsePath(label));
+  const empty = value === undefined || value === null || value === "";
+  return { length: typeof value === "string" ? [...value].length : undefined, empty };
+}
+
 function showProblems(list: string[]) {
   $("view-edit").dataset.count = String(list.length);
   $("first-problem").hidden = list.length === 0;
@@ -163,23 +199,35 @@ function showProblems(list: string[]) {
   note.hidden = list.length === 0;
   note.textContent = `${list.length} thing${list.length === 1 ? "" : "s"} to fix before the preview can show.`;
   fields.showProblems(list);
+  showRestoreButtons(list.length > 0);
   problems.hidden = list.length === 0;
   problemsTitle.textContent = `${list.length} problem${list.length === 1 ? "" : "s"} (click one to jump to it)`;
+
+  let data: unknown;
+  try {
+    data = JSON.parse(editor.value);
+  } catch {
+    data = undefined; // a syntax error: the list holds just that one problem
+  }
   errors.replaceChildren(
     ...list.map((message) => {
       const split = message.indexOf(": ");
       const label = split > 0 ? message.slice(0, split) : "";
       const text = split > 0 ? message.slice(split + 2) : message;
+      const wording =
+        label === "(json)"
+          ? describeSyntaxProblem(text)
+          : (describePageProblem(text) ?? describeProblem(text, contextFor(data, label)));
       const item = document.createElement("li");
       const button = document.createElement("button");
       button.type = "button";
       button.className = "error-item";
       const code = document.createElement("code");
-      code.textContent = label || "(resume)";
+      code.textContent = label === "(json)" ? "syntax" : label || "whole page";
       const go = document.createElement("span");
       go.className = "go";
       go.textContent = "go to";
-      button.append(code, text, go);
+      button.append(code, wording, go);
       button.addEventListener("click", () => {
         if (label === "(json)") {
           const offset = syntaxErrorOffset(text);
@@ -195,6 +243,30 @@ function showProblems(list: string[]) {
       return item;
     }),
   );
+}
+
+// ---------------------------------------------------------------------------
+// Last working version
+// ---------------------------------------------------------------------------
+
+let lastGood: string | null = localStorage.getItem(LAST_GOOD_KEY);
+
+/** Offer "Restore last working version" while there are problems and there is something to go back to. */
+function showRestoreButtons(hasProblems: boolean) {
+  const available = lastGood !== null && lastGood !== editor.value;
+  $("restore-form").hidden = !(hasProblems && available);
+  $("restore-json").hidden = !(hasProblems && available);
+  $<HTMLButtonElement>("tool-restore").disabled = !available;
+}
+
+async function restoreLastGood() {
+  if (lastGood === null) return;
+  const go = await confirmDialog({
+    title: "Restore the last working version?",
+    body: "Your current text will be replaced by the last resume that passed every check. This cannot be undone.",
+    ok: "Restore",
+  });
+  if (go) setText(lastGood);
 }
 
 // ---------------------------------------------------------------------------
@@ -220,7 +292,10 @@ function schedulePreview(html: string) {
 }
 
 function update() {
-  if (mode === "json") drawGutter();
+  if (mode === "json") {
+    drawGutter();
+    drawHighlight();
+  }
   localStorage.setItem(STORAGE_KEY, editor.value);
   badLine = null;
   let raw: unknown;
@@ -238,6 +313,11 @@ function update() {
     fail(result.errors);
     return;
   }
+  // This text passed every check, so it is the one to come back to if a later edit goes wrong.
+  if (lastGood !== editor.value) {
+    lastGood = editor.value;
+    localStorage.setItem(LAST_GOOD_KEY, lastGood);
+  }
   const estimate = estimateHeight(result.data);
   status.textContent = "Valid · fits one page";
   status.className = "chip ok";
@@ -245,7 +325,7 @@ function update() {
   setMeter(estimate.total, estimate.limit);
   blocked.hidden = true;
   $("zoombar").hidden = false;
-  printButton.disabled = false;
+  savePdf.disabled = false;
   schedulePreview(renderResume(result.data, { fontCss }));
   if (mode === "json") drawGutter();
 }
@@ -259,7 +339,7 @@ function fail(list: string[]) {
   setMeter(null, 0);
   blocked.hidden = false;
   $("zoombar").hidden = true;
-  printButton.disabled = true;
+  savePdf.disabled = true;
   if (mode === "json") drawGutter();
 }
 
@@ -372,29 +452,29 @@ $("view-preview").addEventListener("click", () => showView("preview"));
 showView("edit");
 
 // ---------------------------------------------------------------------------
-// Edit fields / Edit as JSON
+// Form and JSON views
 // ---------------------------------------------------------------------------
 
-type Mode = "fields" | "json";
+type Mode = "form" | "json";
 const MODE_KEY = "open-resume-kit:mode";
 const editorPane = document.querySelector<HTMLElement>(".editor-pane")!;
 const notice = $("notice");
-let mode: Mode = localStorage.getItem(MODE_KEY) === "json" ? "json" : "fields"; // the form is the main mode
+let mode: Mode = localStorage.getItem(MODE_KEY) === "json" ? "json" : "form"; // the form is the main view
 
-// The form writes into the data. The JSON text is rewritten from it, so both modes always agree.
+// The form writes into the data. The JSON text is rewritten from it, so both views always agree.
 const fields = createFields($("fields"), (model) => {
   editor.value = JSON.stringify(model, null, 2) + "\n";
   update();
 });
 
-/** Switch mode. The form needs valid JSON; if the text is not, stay in JSON mode and say why. */
+/** Switch view. The form needs valid JSON; if the text is not, stay in the JSON view and say why. */
 function setMode(next: Mode): boolean {
-  if (next === "fields") {
+  if (next === "form") {
     let data: unknown;
     try {
       data = JSON.parse(editor.value);
     } catch {
-      notice.textContent = "The form needs valid JSON. Fix the syntax problem in the JSON first.";
+      notice.textContent = "The form needs valid JSON. Fix the typo in the JSON view first.";
       notice.hidden = false;
       return false;
     }
@@ -409,8 +489,8 @@ function setMode(next: Mode): boolean {
   localStorage.setItem(MODE_KEY, next);
   notice.hidden = true;
   editorPane.dataset.mode = next;
-  $("format").hidden = next === "fields";
-  for (const name of ["fields", "json"] as const) {
+  $<HTMLButtonElement>("tool-format").disabled = next !== "json";
+  for (const name of ["form", "json"] as const) {
     const tab = $(`mode-${name}`);
     tab.classList.toggle("active", name === next);
     tab.setAttribute("aria-selected", String(name === next));
@@ -418,45 +498,64 @@ function setMode(next: Mode): boolean {
   update();
   return true;
 }
-$("mode-fields").addEventListener("click", () => setMode("fields"));
+$("mode-form").addEventListener("click", () => setMode("form"));
 $("mode-json").addEventListener("click", () => setMode("json"));
 $("first-problem").addEventListener("click", () => fields.focusFirstProblem());
 
 // ---------------------------------------------------------------------------
-// Buttons and files
+// Buttons, menus and files
 // ---------------------------------------------------------------------------
 
 function setText(text: string) {
   editor.value = text;
   editor.scrollTop = 0;
   update();
-  // Show the new data in the form too. If it is not valid JSON, open the JSON mode so it can be fixed.
-  if (mode === "fields" && !setMode("fields")) setMode("json");
+  // Show the new data in the form too. If it is not valid JSON, open the JSON view so it can be fixed.
+  if (mode === "form" && !setMode("form")) setMode("json");
 }
 
+setupMenus();
+const welcome = setupWelcome();
+$("help").addEventListener("click", welcome.open);
+
 editor.addEventListener("input", update);
-$("example").addEventListener("click", () => setText(example));
 $("load").addEventListener("click", () => fileInput.click());
 fileInput.addEventListener("change", async () => {
   const file = fileInput.files?.[0];
   if (file) setText(await file.text());
   fileInput.value = "";
 });
-$("format").addEventListener("click", () => {
+
+$("tool-example").addEventListener("click", async () => {
+  if (editor.value !== example) {
+    const go = await confirmDialog({
+      title: "Load the example data?",
+      body: "Your current text will be replaced by a fictional resume. Save it first (Save, then Download as JSON) if you want to keep it.",
+      ok: "Load example",
+    });
+    if (!go) return;
+  }
+  setText(example);
+});
+$("tool-format").addEventListener("click", () => {
   try {
     setText(JSON.stringify(JSON.parse(editor.value), null, 2) + "\n");
   } catch {
     // Not valid JSON yet: the problem list already says where.
   }
 });
-$("download-json").addEventListener("click", () => {
+$("tool-restore").addEventListener("click", restoreLastGood);
+$("restore-form").addEventListener("click", restoreLastGood);
+$("restore-json").addEventListener("click", restoreLastGood);
+
+$("save-json").addEventListener("click", () => {
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob([editor.value], { type: "application/json" }));
   link.download = "resume.json";
   link.click();
   URL.revokeObjectURL(link.href);
 });
-printButton.addEventListener("click", () => {
+savePdf.addEventListener("click", () => {
   // If a change is still waiting for the delay, show it first and print once it has loaded.
   if (pendingHtml !== shownHtml) {
     preview.addEventListener("load", () => preview.contentWindow?.print(), { once: true });
@@ -466,7 +565,7 @@ printButton.addEventListener("click", () => {
   }
 });
 
-// Drop a .json file on the editor to open it.
+// Drop a .json file on the page to open it.
 const dropTarget = document.body;
 dropTarget.addEventListener("dragover", (event) => {
   event.preventDefault();
@@ -485,3 +584,4 @@ setWrap(wrapOn);
 update();
 if (!setMode(mode)) setMode("json");
 showPreview(pendingHtml);
+welcome.showFirstTime();

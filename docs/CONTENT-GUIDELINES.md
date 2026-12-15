@@ -7,7 +7,7 @@ Use `schema/resume.schema.json` as a guide for shape and length limits. It is gu
 1. **Never invent.** Only select and rephrase facts that exist in the owner's real resume or master notes. No new employers, titles, dates, tools, numbers or certificates.
 2. **Numbers** (users, percentages, team sizes) only if the owner gave them.
 3. Keep dates and job titles exactly as in the real record.
-4. Plain text only: no emoji, no markup, no special symbols, no tables.
+4. Plain text only: no emoji, no markup, no special symbols, no tables. Extra spaces and line breaks are tidied automatically, so you do not need to remove them.
 
 ## Style
 
