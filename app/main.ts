@@ -48,19 +48,62 @@ const fontCss = [
 // ---------------------------------------------------------------------------
 
 let badLine: number | null = null;
+/** Top of each logical line in the editor, in px. With word wrap a line can take several rows. */
+let lineTops: number[] = [];
+
+const WRAP_KEY = "open-resume-kit:wrap";
+let wrapOn = localStorage.getItem(WRAP_KEY) !== "off"; // on by default
+const editorBox = $("editor");
+const mirror = $("mirror");
+const wrapButton = $<HTMLButtonElement>("wrap");
 
 function drawGutter() {
-  const lines = editor.value.split("\n").length;
+  const lines = editor.value.split("\n");
+  const lineHeight = parseFloat(getComputedStyle(editor).lineHeight);
+  let heights: number[];
+  if (wrapOn) {
+    // Lay the same text out in a hidden copy with the same width and font, and read each line's height.
+    mirror.style.width = `${editor.clientWidth}px`;
+    mirror.replaceChildren(
+      ...lines.map((line) => {
+        const row = document.createElement("div");
+        row.textContent = line === "" ? " " : line;
+        return row;
+      }),
+    );
+    heights = [...mirror.children].map((row) => (row as HTMLElement).offsetHeight);
+  } else {
+    heights = lines.map(() => lineHeight);
+  }
+  let top = 0;
+  lineTops = heights.map((h) => {
+    const start = top;
+    top += h;
+    return start;
+  });
   gutter.replaceChildren(
-    ...Array.from({ length: lines }, (_, i) => {
+    ...lines.map((_, i) => {
       const row = document.createElement("div");
       row.textContent = String(i + 1);
+      row.style.height = `${heights[i]}px`;
       if (i + 1 === badLine) row.className = "bad";
       return row;
     }),
   );
   gutter.scrollTop = editor.scrollTop;
 }
+
+function setWrap(on: boolean) {
+  wrapOn = on;
+  localStorage.setItem(WRAP_KEY, on ? "on" : "off");
+  editor.wrap = on ? "soft" : "off";
+  editorBox.classList.toggle("wrap", on);
+  wrapButton.setAttribute("aria-pressed", String(on));
+  drawGutter();
+}
+wrapButton.addEventListener("click", () => setWrap(!wrapOn));
+// A different width changes where lines wrap, so the line numbers must be measured again.
+new ResizeObserver(() => wrapOn && drawGutter()).observe(editor);
 
 function lineOf(offset: number): number {
   return editor.value.slice(0, offset).split("\n").length;
@@ -91,8 +134,7 @@ function setMeter(total: number | null, limit: number) {
 function jumpTo(start: number, end: number) {
   editor.focus();
   editor.setSelectionRange(start, end);
-  // The line height is 20 px on a desktop and 24 px on a phone (see style.css).
-  const top = (lineOf(start) - 1) * parseFloat(getComputedStyle(editor).lineHeight);
+  const top = lineTops[lineOf(start) - 1] ?? 0;
   editor.scrollTop = Math.max(0, top - editor.clientHeight / 3);
 }
 
@@ -179,6 +221,7 @@ function update() {
   showProblems([]);
   setMeter(estimate.total, estimate.limit);
   blocked.hidden = true;
+  $("zoombar").hidden = false;
   printButton.disabled = false;
   schedulePreview(renderResume(result.data, { fontCss }));
   drawGutter();
@@ -192,6 +235,7 @@ function fail(list: string[]) {
   showProblems(list);
   setMeter(null, 0);
   blocked.hidden = false;
+  $("zoombar").hidden = true;
   printButton.disabled = true;
   drawGutter();
 }
@@ -201,22 +245,65 @@ function fail(list: string[]) {
 // ---------------------------------------------------------------------------
 
 const sheet = $("sheet");
-let actualSize = false;
+const desk = $("desk");
+const zoomLabel = $("zoom-label");
+const zoomIn = $<HTMLButtonElement>("zoom-in");
+const zoomOut = $<HTMLButtonElement>("zoom-out");
+const zoomFit = $<HTMLButtonElement>("zoom-fit");
+
+const ZOOM_STEPS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2];
+/** "fit" scales the page to the pane width (never above 100%). A number is a fixed zoom. */
+let zoom: number | "fit" = "fit";
+
+function currentScale(): number {
+  return zoom === "fit" ? Math.min(1, desk.clientWidth / PAGE_WIDTH_WITH_MARGINS) : zoom;
+}
+
 function fitPreview() {
-  const fit = Math.min(1, sheet.parentElement!.clientWidth / PAGE_WIDTH_WITH_MARGINS);
-  const scale = actualSize ? 1 : fit;
+  const scale = currentScale();
   sheet.style.transform = `scale(${scale})`;
   sheet.style.width = `${PAGE_WIDTH_WITH_MARGINS * scale}px`;
   sheet.style.height = `${PAGE_HEIGHT_WITH_MARGINS * scale}px`;
+  zoomLabel.textContent = `${Math.round(scale * 100)}%`;
+  zoomFit.setAttribute("aria-pressed", String(zoom === "fit"));
+  zoomOut.disabled = scale <= ZOOM_STEPS[0]! + 0.001;
+  zoomIn.disabled = scale >= ZOOM_STEPS[ZOOM_STEPS.length - 1]! - 0.001;
 }
-new ResizeObserver(fitPreview).observe($("desk"));
+new ResizeObserver(fitPreview).observe(desk);
 
-const zoomButton = $<HTMLButtonElement>("zoom");
-zoomButton.addEventListener("click", () => {
-  actualSize = !actualSize;
-  zoomButton.textContent = actualSize ? "Fit" : "100%";
+/** Change the zoom and keep the middle of what you are looking at in the middle. */
+function setZoom(next: number | "fit") {
+  const oldWidth = sheet.offsetWidth || 1;
+  const oldHeight = sheet.offsetHeight || 1;
+  const centreX = (desk.scrollLeft + desk.clientWidth / 2) / oldWidth;
+  const centreY = (desk.scrollTop + desk.clientHeight / 2) / oldHeight;
+  zoom = next;
   fitPreview();
-});
+  desk.scrollLeft = centreX * sheet.offsetWidth - desk.clientWidth / 2;
+  desk.scrollTop = centreY * sheet.offsetHeight - desk.clientHeight / 2;
+}
+
+function stepZoom(direction: 1 | -1) {
+  const scale = currentScale();
+  const next =
+    direction > 0
+      ? ZOOM_STEPS.find((step) => step > scale + 0.01)
+      : [...ZOOM_STEPS].reverse().find((step) => step < scale - 0.01);
+  if (next !== undefined) setZoom(next);
+}
+zoomIn.addEventListener("click", () => stepZoom(1));
+zoomOut.addEventListener("click", () => stepZoom(-1));
+zoomFit.addEventListener("click", () => setZoom("fit"));
+// Ctrl or Cmd + scroll zooms the preview. A trackpad pinch on a laptop arrives as the same event.
+desk.addEventListener(
+  "wheel",
+  (event) => {
+    if (!event.ctrlKey && !event.metaKey) return;
+    event.preventDefault();
+    stepZoom(event.deltaY < 0 ? 1 : -1);
+  },
+  { passive: false },
+);
 
 // On a narrow screen only one pane shows at a time.
 function showView(view: "edit" | "preview") {
@@ -288,5 +375,6 @@ dropTarget.addEventListener("drop", async (event) => {
 });
 
 editor.value = localStorage.getItem(STORAGE_KEY) ?? example;
+setWrap(wrapOn);
 update();
 showPreview(pendingHtml);
