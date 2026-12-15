@@ -8,6 +8,7 @@ import f600 from "@fontsource/inter/files/inter-latin-600-normal.woff2?url";
 import f700 from "@fontsource/inter/files/inter-latin-700-normal.woff2?url";
 import { renderResume } from "../src/render";
 import { estimateHeight, parseResume } from "../src/schema";
+import { createFields } from "./fields";
 import { locate, parsePath, syntaxErrorOffset } from "./locate";
 
 const STORAGE_KEY = "open-resume-kit:json";
@@ -103,7 +104,13 @@ function setWrap(on: boolean) {
 }
 wrapButton.addEventListener("click", () => setWrap(!wrapOn));
 // A different width changes where lines wrap, so the line numbers must be measured again.
-new ResizeObserver(() => wrapOn && drawGutter()).observe(editor);
+// Measuring inside the observer callback would resize things again straight away, so wait for the next frame.
+let redrawFrame = 0;
+new ResizeObserver(() => {
+  if (!wrapOn || mode !== "json") return;
+  cancelAnimationFrame(redrawFrame);
+  redrawFrame = requestAnimationFrame(drawGutter);
+}).observe(editor);
 
 function lineOf(offset: number): number {
   return editor.value.slice(0, offset).split("\n").length;
@@ -115,19 +122,28 @@ editor.addEventListener("scroll", () => (gutter.scrollTop = editor.scrollTop));
 // Page-fill meter and problem list
 // ---------------------------------------------------------------------------
 
+const meters = [
+  { label: meterLabel, bar: meterBar },
+  { label: $("meter-label-2"), bar: $("meter-bar-2") },
+];
+
 function setMeter(total: number | null, limit: number) {
   if (total === null) {
-    meterLabel.textContent = "";
-    meterBar.style.width = "0";
+    for (const { label, bar } of meters) {
+      label.textContent = "";
+      bar.style.width = "0";
+    }
     return;
   }
   const fill = total / limit;
-  const detail = document.createElement("span");
-  detail.className = "detail";
-  detail.textContent = ` (${Math.round(total)} of ${limit} px)`;
-  meterLabel.replaceChildren(`${Math.round(fill * 100)}% of the page`, detail);
-  meterBar.style.width = `${Math.min(fill, 1) * 100}%`;
-  meterBar.className = fill > 1 ? "over" : fill > 0.95 ? "warn" : "";
+  for (const { label, bar } of meters) {
+    const detail = document.createElement("span");
+    detail.className = "detail";
+    detail.textContent = ` (${Math.round(total)} of ${limit} px)`;
+    label.replaceChildren(`${Math.round(fill * 100)}% of the page`, detail);
+    bar.style.width = `${Math.min(fill, 1) * 100}%`;
+    bar.className = fill > 1 ? "over" : fill > 0.95 ? "warn" : "";
+  }
 }
 
 /** Move the cursor to a place in the text and bring that line into view. */
@@ -140,6 +156,13 @@ function jumpTo(start: number, end: number) {
 
 function showProblems(list: string[]) {
   $("view-edit").dataset.count = String(list.length);
+  $("first-problem").hidden = list.length === 0;
+  // In the form, say what is wrong instead of showing an empty page-fill bar.
+  document.querySelector<HTMLElement>("#fields-bar .fill")!.hidden = list.length > 0;
+  const note = $("fields-note");
+  note.hidden = list.length === 0;
+  note.textContent = `${list.length} thing${list.length === 1 ? "" : "s"} to fix before the preview can show.`;
+  fields.showProblems(list);
   problems.hidden = list.length === 0;
   problemsTitle.textContent = `${list.length} problem${list.length === 1 ? "" : "s"} (click one to jump to it)`;
   errors.replaceChildren(
@@ -197,7 +220,7 @@ function schedulePreview(html: string) {
 }
 
 function update() {
-  drawGutter();
+  if (mode === "json") drawGutter();
   localStorage.setItem(STORAGE_KEY, editor.value);
   badLine = null;
   let raw: unknown;
@@ -224,7 +247,7 @@ function update() {
   $("zoombar").hidden = false;
   printButton.disabled = false;
   schedulePreview(renderResume(result.data, { fontCss }));
-  drawGutter();
+  if (mode === "json") drawGutter();
 }
 
 /** Invalid data is never previewed as if it were fine: the last good page is covered. */
@@ -237,7 +260,7 @@ function fail(list: string[]) {
   blocked.hidden = false;
   $("zoombar").hidden = true;
   printButton.disabled = true;
-  drawGutter();
+  if (mode === "json") drawGutter();
 }
 
 // ---------------------------------------------------------------------------
@@ -274,7 +297,11 @@ function fitPreview() {
     desk.scrollWidth > desk.clientWidth + 1 || desk.scrollHeight > desk.clientHeight + 1,
   );
 }
-new ResizeObserver(fitPreview).observe(desk);
+let fitFrame = 0;
+new ResizeObserver(() => {
+  cancelAnimationFrame(fitFrame);
+  fitFrame = requestAnimationFrame(fitPreview);
+}).observe(desk);
 
 /** Change the zoom and keep the middle of what you are looking at in the middle. */
 function setZoom(next: number | "fit") {
@@ -345,6 +372,57 @@ $("view-preview").addEventListener("click", () => showView("preview"));
 showView("edit");
 
 // ---------------------------------------------------------------------------
+// Edit fields / Edit as JSON
+// ---------------------------------------------------------------------------
+
+type Mode = "fields" | "json";
+const MODE_KEY = "open-resume-kit:mode";
+const editorPane = document.querySelector<HTMLElement>(".editor-pane")!;
+const notice = $("notice");
+let mode: Mode = localStorage.getItem(MODE_KEY) === "json" ? "json" : "fields"; // the form is the main mode
+
+// The form writes into the data. The JSON text is rewritten from it, so both modes always agree.
+const fields = createFields($("fields"), (model) => {
+  editor.value = JSON.stringify(model, null, 2) + "\n";
+  update();
+});
+
+/** Switch mode. The form needs valid JSON; if the text is not, stay in JSON mode and say why. */
+function setMode(next: Mode): boolean {
+  if (next === "fields") {
+    let data: unknown;
+    try {
+      data = JSON.parse(editor.value);
+    } catch {
+      notice.textContent = "The form needs valid JSON. Fix the syntax problem in the JSON first.";
+      notice.hidden = false;
+      return false;
+    }
+    if (data === null || typeof data !== "object" || Array.isArray(data)) {
+      notice.textContent = "The form needs a JSON object at the top level.";
+      notice.hidden = false;
+      return false;
+    }
+    fields.render(data as Record<string, unknown>);
+  }
+  mode = next;
+  localStorage.setItem(MODE_KEY, next);
+  notice.hidden = true;
+  editorPane.dataset.mode = next;
+  $("format").hidden = next === "fields";
+  for (const name of ["fields", "json"] as const) {
+    const tab = $(`mode-${name}`);
+    tab.classList.toggle("active", name === next);
+    tab.setAttribute("aria-selected", String(name === next));
+  }
+  update();
+  return true;
+}
+$("mode-fields").addEventListener("click", () => setMode("fields"));
+$("mode-json").addEventListener("click", () => setMode("json"));
+$("first-problem").addEventListener("click", () => fields.focusFirstProblem());
+
+// ---------------------------------------------------------------------------
 // Buttons and files
 // ---------------------------------------------------------------------------
 
@@ -352,6 +430,8 @@ function setText(text: string) {
   editor.value = text;
   editor.scrollTop = 0;
   update();
+  // Show the new data in the form too. If it is not valid JSON, open the JSON mode so it can be fixed.
+  if (mode === "fields" && !setMode("fields")) setMode("json");
 }
 
 editor.addEventListener("input", update);
@@ -403,4 +483,5 @@ dropTarget.addEventListener("drop", async (event) => {
 editor.value = localStorage.getItem(STORAGE_KEY) ?? example;
 setWrap(wrapOn);
 update();
+if (!setMode(mode)) setMode("json");
 showPreview(pendingHtml);
