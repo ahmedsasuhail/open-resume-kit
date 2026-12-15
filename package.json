@@ -1,0 +1,50 @@
+{
+  "name": "open-resume-kit",
+  "version": "0.1.0",
+  "description": "Your resume, exactly one page, every time. Drop in a JSON file and get a clean, ATS-friendly A4 resume. Too long or broken? It tells you what to fix before you ever see a bad page.",
+  "keywords": [
+    "resume",
+    "cv",
+    "resume-builder",
+    "json",
+    "json-schema",
+    "zod",
+    "typescript",
+    "a4",
+    "one-page",
+    "ats-friendly"
+  ],
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsx src/build.ts",
+    "test": "tsx --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "schema": "tsx src/generate-schema.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run typecheck && npm test && npm run format:check"
+  },
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ahmedsasuhail/open-resume-kit.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "homepage": "https://github.com/ahmedsasuhail/open-resume-kit#readme",
+  "bugs": {
+    "url": "https://github.com/ahmedsasuhail/open-resume-kit/issues"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.3.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2"
+  }
+}

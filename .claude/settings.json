@@ -17,7 +17,6 @@
       "Read(./.env)",
       "Read(./data/resume.json)",
       "Read(./data/jobs/**)",
-      "Bash(git push:*)",
       "Bash(git remote add:*)",
       "Bash(gh repo create:*)"
     ]
