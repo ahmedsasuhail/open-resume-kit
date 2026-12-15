@@ -117,7 +117,7 @@ jobs:
 ````markdown
 # open-resume-kit
 
-JSON in, validated, one-page A4 resume out. One template. No server, no UI (yet).
+Your resume, exactly one page, every time. One JSON file in, a clean A4 resume out. One template. No server, no UI (yet).
 
 ## Quick start
 

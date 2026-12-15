@@ -1,7 +1,19 @@
 {
   "name": "open-resume-kit",
   "version": "0.1.0",
-  "description": "JSON in, validated, one-page A4 resume out",
+  "description": "Your resume, exactly one page, every time. Drop in a JSON file and get a clean, ATS-friendly A4 resume. Too long or broken? It tells you what to fix before you ever see a bad page.",
+  "keywords": [
+    "resume",
+    "cv",
+    "resume-builder",
+    "json",
+    "json-schema",
+    "zod",
+    "typescript",
+    "a4",
+    "one-page",
+    "ats-friendly"
+  ],
   "private": true,
   "license": "PolyForm-Noncommercial-1.0.0",
   "repository": {
@@ -10,5 +22,9 @@
   },
   "engines": {
     "node": ">=22"
+  },
+  "homepage": "https://github.com/ahmedsasuhail/open-resume-kit#readme",
+  "bugs": {
+    "url": "https://github.com/ahmedsasuhail/open-resume-kit/issues"
   }
 }
