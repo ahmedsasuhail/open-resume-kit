@@ -157,6 +157,11 @@ function jumpTo(start: number, end: number) {
 function showProblems(list: string[]) {
   $("view-edit").dataset.count = String(list.length);
   $("first-problem").hidden = list.length === 0;
+  // In the form, say what is wrong instead of showing an empty page-fill bar.
+  document.querySelector<HTMLElement>("#fields-bar .fill")!.hidden = list.length > 0;
+  const note = $("fields-note");
+  note.hidden = list.length === 0;
+  note.textContent = `${list.length} thing${list.length === 1 ? "" : "s"} to fix before the preview can show.`;
   fields.showProblems(list);
   problems.hidden = list.length === 0;
   problemsTitle.textContent = `${list.length} problem${list.length === 1 ? "" : "s"} (click one to jump to it)`;

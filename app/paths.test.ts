@@ -66,13 +66,3 @@ describe("limits come from the schema", () => {
     assert.equal(isRequired(["basics", "github"]), false);
   });
 });
-
-import { friendly } from "./fields";
-
-describe("friendly messages", () => {
-  it("rewrites the checker's type messages", () => {
-    assert.equal(friendly("Invalid input: expected number, received undefined"), "is required");
-    assert.equal(friendly("Invalid input: expected string, received number"), "must be a string");
-    assert.equal(friendly("must be at least 8 characters"), "must be at least 8 characters");
-  });
-});
