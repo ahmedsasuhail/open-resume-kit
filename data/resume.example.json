@@ -1,0 +1,74 @@
+{
+  "basics": {
+    "name": "Jordan Rivera",
+    "title": "Senior Software Engineer",
+    "location": "Lisbon, Portugal",
+    "email": "jordan.rivera@example.com",
+    "phone": "+351 910 000 000",
+    "linkedin": "https://www.linkedin.com/in/jordan-rivera-example"
+  },
+  "summary": "Senior Software Engineer with 8 years of experience building web platforms and backend services in TypeScript. Strong in React, Node.js and cloud infrastructure, with a record of shipping reliable, well-tested features for large user bases.",
+  "experience": [
+    {
+      "title": "Senior Software Engineer",
+      "company": "Northwind Labs",
+      "location": "Lisbon",
+      "start": "2022-03",
+      "end": "Present",
+      "bullets": [
+        "Led the redesign of the customer onboarding flow in React and TypeScript, cutting drop-off at the sign-up step by a quarter.",
+        "Built an event-driven order pipeline on Node.js and RabbitMQ that processes about 2 million messages a day.",
+        "Introduced contract tests and CI checks that reduced production incidents across six services.",
+        "Mentored four engineers and ran the weekly architecture review for the platform team."
+      ]
+    },
+    {
+      "title": "Software Engineer",
+      "company": "Brightwave Systems",
+      "location": "Porto",
+      "start": "2019-06",
+      "end": "2022-02",
+      "bullets": [
+        "Migrated a legacy PHP monolith to Node.js services behind a typed REST API.",
+        "Built a reporting dashboard in React used daily by 1,200 support agents.",
+        "Cut average page load time by 35% through code splitting and caching.",
+        "Set up Docker-based environments and automated deployments with GitHub Actions."
+      ]
+    },
+    {
+      "title": "Junior Developer",
+      "company": "Lumen Works",
+      "location": "Braga",
+      "start": "2017-07",
+      "end": "2019-05",
+      "bullets": [
+        "Developed internal tools in JavaScript and MySQL for the finance and logistics teams.",
+        "Wrote unit tests that raised coverage on the main application from 20% to 70%."
+      ]
+    }
+  ],
+  "skills": [
+    { "label": "Languages", "items": ["TypeScript", "JavaScript", "Python", "SQL"] },
+    { "label": "Frontend", "items": ["React", "Next.js", "Redux", "Tailwind CSS"] },
+    {
+      "label": "Backend and data",
+      "items": ["Node.js", "NestJS", "Express", "REST", "GraphQL", "PostgreSQL", "Redis", "RabbitMQ"]
+    },
+    { "label": "Cloud and DevOps", "items": ["AWS", "Docker", "Terraform", "GitHub Actions"] },
+    { "label": "Testing and monitoring", "items": ["Jest", "Playwright", "Datadog", "Grafana"] },
+    { "label": "Practices", "items": ["Code review", "System design", "Mentoring"] }
+  ],
+  "certifications": [
+    { "name": "Cloud Developer Certificate", "description": "Application development" },
+    { "name": "Cloud Architect Certificate", "description": "System design" },
+    { "name": "Kubernetes Fundamentals", "description": "Containers" }
+  ],
+  "education": [
+    {
+      "degree": "BSc Computer Science",
+      "school": "Westfield University",
+      "start": 2013,
+      "end": 2017
+    }
+  ]
+}

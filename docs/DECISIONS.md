@@ -1,0 +1,14 @@
+# Decisions
+
+Short log. Add new entries at the bottom. Format: number, date, decision, reason.
+
+- **D1, 2026-12-15, JSON in, validate and render only.** The tool never writes or tailors content. Reason: keeps the tool small and testable; content is produced by the owner or the chat assistant.
+- **D2, 2026-12-15, One template, A4, strictly one page.** Reason: simple, ATS-friendly (single column, real text), predictable.
+- **D3, 2026-12-15, Zod schema is the single source of truth.** Types, validation, JSON Schema and (later) the UI and API all use it.
+- **D4, 2026-12-15, Page fit is estimated from measured font widths, with a browser banner as backstop.** Reason: fail early at build time without needing a browser; the banner catches any drift.
+- **D5, 2026-12-15, Inter font embedded as base64.** Reason: same layout offline and in any browser; needed for exact measurements.
+- **D6, 2026-12-15, Real data is gitignored; only an example file is committed.** Reason: a resume contains phone and email. Update 2026-12-15: the example file is now fully fictional (Jordan Rivera), so the repo is safe to make public later.
+- **D7, 2026-12-15, No GitHub Pages in V1.** Pages sites are public even from private repos on most plans. A demo comes in V5 with fictional data only.
+- **D8, 2026-12-15, Name: open-resume-kit.** Short, neutral, room to grow (UI, API).
+- **D9, 2026-12-15, V1 has no UI, no PDF, no API.** Order: verify locally, then PDF (V2), then UI (V3), then API/MCP (V4).
+- **D10, 2026-12-15, License: PolyForm Noncommercial 1.0.0.** People may use, change and share the code for their own and other noncommercial purposes, and must keep the license and copyright notice. Business use needs separate permission from the owner. Reason: matches the goal "free for personal use, not for business, nobody claims ownership". Note: this is a source-available license, not an OSI "open source" license.

@@ -1,0 +1,51 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Purpose
+
+open-resume-kit turns one JSON file into one validated, one-page A4 resume (HTML now, PDF later). It only **validates and renders**. It never writes or tailors content. Content comes from the owner or the chat assistant, as JSON.
+
+## Where to look
+
+- Current work and build steps: `docs/V1-PLAN.md`
+- Long-term plan and status: `ROADMAP.md`
+- How the page budget and the pure core work, and how to recalibrate: `docs/ARCHITECTURE.md`
+- Template design tokens: `docs/DESIGN.md` (reference PNG and rendered HTML in `design/`)
+- Example data (fictional, committed): `data/resume.example.json`
+- Rules for writing resume JSON: `docs/CONTENT-GUIDELINES.md`
+- Why things are the way they are: `docs/DECISIONS.md`
+- License: `LICENSE` (PolyForm Noncommercial 1.0.0). Personal and noncommercial use only. Do not change it or add code under another license.
+
+## Commands (available once the starter code is in the repo)
+
+- `npm install` (Node 22, see `.nvmrc`)
+- `npm run build`: read `data/resume.json`, validate, write `dist/resume.html`, print page fill. Custom paths: `npm run build -- <input.json> <output.html>`
+- `npm test`. One file: `npx tsx --test src/schema.test.ts`
+- `npm run typecheck`
+- `npm run schema`: write `schema/resume.schema.json`
+- `npm run format` / `npm run format:check`
+- `npm run check`: typecheck + test + format:check. Run before every commit.
+
+## Hard rules
+
+1. `src/schema.ts`, `src/metrics.ts` and `src/render.ts` stay **pure**: no `node:` imports. Node-only code goes in `*.node.ts` files and `build.ts`.
+2. The Zod schema is the single source of truth. Do not duplicate rules elsewhere.
+3. **One page only.** Never weaken a limit or the page check to make data pass. Ask the owner first.
+4. **No personal data in git.** Real data lives only in the ignored `data/resume.json` and `data/jobs/`. Do not read those files unless asked, and never copy their content into commits, docs, tests or issues.
+5. Template CSS and the budget constants in `schema.ts` are coupled. Changing CSS means recheck the constants (and `metrics.ts` if fonts change). Update `docs/DESIGN.md` in the same commit.
+6. `FORBIDDEN` in `schema.ts` is built with `new RegExp("...")` and escaped `\\uXXXX` strings on purpose. Do not turn it into a regex literal with raw characters (U+2028 breaks the source).
+7. Ask before adding dependencies, and before changing any validation limit.
+8. Do not create a GitHub repo, add a remote, push, or enable GitHub Pages until the owner says so.
+
+## Working style
+
+- Plain, readable TypeScript. No clever abstractions.
+- Small commits in Conventional Commits style (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`, `ci:`, `test:`, `style:`).
+- Keep this file, `ROADMAP.md` and `docs/DECISIONS.md` current as work changes them.
+- The owner's English is a second language. Reports: short sentences, plain words, **bold** key terms.
+- Definition of done for any change: `npm run check` passes, `npm run build` works with the example data, docs updated, no personal data added.
+
+## Status
+
+Phase: setup, then V1 (local, no UI, no PDF, no API, no Pages). The starter code is not in the repo yet. See `docs/V1-PLAN.md`.
