@@ -268,6 +268,11 @@ function fitPreview() {
   zoomFit.setAttribute("aria-pressed", String(zoom === "fit"));
   zoomOut.disabled = scale <= ZOOM_STEPS[0]! + 0.001;
   zoomIn.disabled = scale >= ZOOM_STEPS[ZOOM_STEPS.length - 1]! - 0.001;
+  // A grab cursor tells you the page can be dragged (it is larger than the pane).
+  desk.classList.toggle(
+    "can-pan",
+    desk.scrollWidth > desk.clientWidth + 1 || desk.scrollHeight > desk.clientHeight + 1,
+  );
 }
 new ResizeObserver(fitPreview).observe(desk);
 
@@ -294,6 +299,27 @@ function stepZoom(direction: 1 | -1) {
 zoomIn.addEventListener("click", () => stepZoom(1));
 zoomOut.addEventListener("click", () => stepZoom(-1));
 zoomFit.addEventListener("click", () => setZoom("fit"));
+// Hold the left mouse button and drag to move around the page, like a hand tool.
+// Touch screens already scroll by dragging, so this is for a mouse or a pen.
+let pan: { x: number; y: number; left: number; top: number } | null = null;
+desk.addEventListener("pointerdown", (event) => {
+  if (event.button !== 0 || event.pointerType === "touch" || !desk.classList.contains("can-pan")) return;
+  pan = { x: event.clientX, y: event.clientY, left: desk.scrollLeft, top: desk.scrollTop };
+  desk.setPointerCapture(event.pointerId);
+  desk.classList.add("panning");
+});
+desk.addEventListener("pointermove", (event) => {
+  if (!pan) return;
+  desk.scrollLeft = pan.left - (event.clientX - pan.x);
+  desk.scrollTop = pan.top - (event.clientY - pan.y);
+});
+function endPan() {
+  pan = null;
+  desk.classList.remove("panning");
+}
+desk.addEventListener("pointerup", endPan);
+desk.addEventListener("pointercancel", endPan);
+
 // Ctrl or Cmd + scroll zooms the preview. A trackpad pinch on a laptop arrives as the same event.
 desk.addEventListener(
   "wheel",

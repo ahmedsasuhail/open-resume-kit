@@ -371,6 +371,13 @@ button:focus-visible,
   background-image: radial-gradient(#d3d9e3 1px, transparent 1px);
   background-size: 16px 16px;
 }
+.desk.can-pan {
+  cursor: grab;
+}
+.desk.panning {
+  cursor: grabbing;
+  user-select: none;
+}
 #sheet {
   margin: 0 auto;
   transform-origin: top left;
@@ -429,7 +436,9 @@ button:focus-visible,
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+/* The frame ignores the mouse so that dragging on the page pans the preview (see main.ts). */
 #preview {
+  pointer-events: none;
   display: block;
   width: 842px;
   height: 1171px;
