@@ -51,13 +51,15 @@ Goal: let Claude (and scripts) use the kit.
 - Bind to localhost only. No auth needed locally; no data stored.
   Done when: Claude can call `validate_resume`, fix the errors it reports, and get a PDF.
 
-## V5: GitHub Pages demo
+## V5: GitHub Pages (done for the editor)
 
-Goal: a public demo of the template using **fictional sample data only**.
+Goal: a public, free deployment of the editor using **fictional sample data only**.
 
-- The example data is already a fictional person (Jordan Rivera). Keep it that way.
-- GitHub Actions builds and deploys `dist/`. The real data never enters the workflow.
-- Only after V2 is verified. The owner will ask for this explicitly.
+- [x] The example data is a fictional person (Jordan Rivera). Keep it that way
+- [x] `.github/workflows/deploy.yml` builds `app/` and publishes it to GitHub Pages on every push to `main`. The real data never enters the workflow
+- [x] Repository is public (Pages needs it on a free account)
+- [ ] Short notice on the page that text is kept in the browser's local storage only
+- [ ] Optional: a custom domain
 
 ## V6: custom data with the chat assistant
 

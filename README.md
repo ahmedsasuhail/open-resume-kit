@@ -7,7 +7,9 @@
 
 **Your resume, exactly one page, every time.** Drop in a JSON file and get a clean, ATS-friendly A4 resume. Too long or broken? It tells you what to fix before you ever see a bad page.
 
-One template. No server, no UI (yet). HTML and PDF. A UI and an API are planned (see `ROADMAP.md`).
+One template. HTML and PDF. A UI and an API are planned (see `ROADMAP.md`).
+
+**Try it in your browser:** https://ahmedsasuhail.github.io/open-resume-kit/ (the editor runs entirely in your browser; nothing is uploaded).
 
 ## Quick start
 
