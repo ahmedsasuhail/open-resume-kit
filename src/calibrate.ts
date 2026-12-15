@@ -103,16 +103,27 @@ try {
     const estimate = estimateHeight(resume).total;
     await page.setContent(renderResume(resume, { fontCss }), { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
-    const real = await page.evaluate(() => {
+    const measured = await page.evaluate(() => {
       const el = document.getElementById("page")!;
       el.style.height = "auto";
       el.style.overflow = "visible";
-      return el.offsetHeight;
+      return { total: el.offsetHeight, parts: [...el.children].map((child) => child.getBoundingClientRect().height) };
     });
+    const real = measured.total;
     const diff = estimate - real;
     // A small tolerance for sub-pixel rounding. Anything lower than that means the estimate is optimistic.
     const bad = diff < -1;
-    if (bad) failed = true;
+    if (bad) {
+      failed = true;
+      const e = estimateHeight(resume).parts;
+      const names = ["header", "summary", "experience", "skills", "bottom"] as const;
+      // measured.parts skips the hidden warning banner? It is outside #page, so the five children match the parts.
+      names.forEach((part, i) => {
+        const delta = e[part] - (measured.parts[i] ?? 0);
+        if (Math.abs(delta) > 0.5)
+          console.log(`    ${part}: estimate ${e[part].toFixed(1)}, real ${(measured.parts[i] ?? 0).toFixed(1)}`);
+      });
+    }
     console.log(
       `${name.padEnd(24)} ${estimate.toFixed(1).padStart(8)} ${String(real).padStart(6)} ${diff.toFixed(1).padStart(10)}${bad ? "  TOO LOW" : ""}`,
     );
