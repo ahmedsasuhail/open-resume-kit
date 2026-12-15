@@ -9,3 +9,4 @@ data/resume.json
 data/jobs/
 *.pdf
 .playwright-mcp
+dist-app
