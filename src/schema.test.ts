@@ -36,9 +36,9 @@ describe("example data", () => {
     assert.ok(estimate.fill > 0.5, "the example should fill a good part of the page");
   });
 
-  it("keeps a stable page estimate (measured in Chrome at 905 px)", () => {
+  it("never estimates lower than Chrome measured (905 px) and stays within one line of it", () => {
     const { total } = estimateHeight(example);
-    assert.ok(total >= 905 && total <= 915, `expected about 905 px, got ${total}`);
+    assert.ok(total >= 905 && total <= 905 + 20, `expected between 905 and 925 px, got ${total}`);
   });
 });
 

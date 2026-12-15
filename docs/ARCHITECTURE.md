@@ -14,7 +14,7 @@ JSON file -> `parseResume()` (Zod schema, text rules, date rules, page budget) -
 
 The page is a fixed box: 794 x 1123 px, padding 40px top and bottom. `estimateHeight()` returns `{ total, limit, parts }`:
 
-- Text width comes from `metrics.ts` (Inter glyph widths in em). Unknown characters use 0.62em.
+- Text width comes from `metrics.ts` (Inter glyph widths in em, measured on Windows). Unknown characters use 0.62em. `schema.ts` multiplies every width by 1.02 (`TEXT_SAFETY`), because Chromium on Linux renders the same text up to 1.5% wider.
 - Lines come from a greedy word wrap (`lineCount`), the same way a browser breaks plain text, with 1px safety.
 - Section heights use the CSS values: body line 19.5px, section heading 21.8px, gap between sections 14px, role header 19px (13.5px x 1.4 = 18.9, Chrome rounds it up), bullets 2px apart, header block 98.5px (plus 20px for each extra row the contact line wraps to).
 - `limit = 1123 - 20 = 1103`. The build fails above the limit.
@@ -28,11 +28,11 @@ The page is a fixed box: 794 x 1123 px, padding 40px top and bottom. `estimateHe
 3. Fix the constants in `schema.ts` until the estimate is equal to or slightly above the real height.
 4. If fonts or font sizes changed, re-measure glyph widths into `metrics.ts` (measure each character with a canvas at 100px, divide by 100).
 
-Calibration results (measured in Chrome with the embedded Inter font, 2026-12-15):
+Calibration results (Chrome with the embedded Inter font, 2026-12-15):
 
-- Example data: estimated 905 px, measured 905 px.
-- Four stress files (4 to 6 roles, long bullets, wrapping contact row, two education entries): the estimate equalled the measured height to within 0.3 px in three, and was 19.5 px (one line) too high in the fourth. It never came out lower.
-- The red banner and the V2 calibration check (see `ROADMAP.md`) are the safety nets if this drifts.
+- Windows: the estimate is within 0.3 px of the real height, apart from the 2% width margin, which makes it up to one line (19.7 px) too high when a line is close to full. The example is estimated at 925 px and measures 905 px.
+- Linux (CI): before the margin, one generated resume rendered 19.3 px taller than estimated (text up to 1.5% wider than the Windows measurements). With the margin, `npm run calibrate` passes on both.
+- `npm run calibrate` runs in CI. If it fails, it prints the per-section difference and the real-to-estimated text width ratio.
 
 ## Extension points
 
