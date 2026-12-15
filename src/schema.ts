@@ -6,7 +6,7 @@
 
 import { z } from "zod";
 import { certificationNote, companyLine, contactItems, educationYears, roleDates, schoolLine } from "./format";
-import { textWidth, type Weight } from "./metrics";
+import { textWidth as measuredWidth, type Weight } from "./metrics";
 
 // ---------------------------------------------------------------------------
 // Page and layout constants (px)
@@ -43,6 +43,16 @@ const CONTACT_GAP_X = 16;
 const STACK_GAP = 2;
 /** Safety margin subtracted from every text width before wrapping. */
 const WIDTH_SAFETY = 1;
+/**
+ * Text is measured 2% wider than the metrics say. The glyph widths were measured on Windows; Chromium on
+ * Linux (CI) renders the same text up to 1.5% wider (measured with npm run calibrate). Without this margin
+ * a bullet near the end of a line could wrap on Linux but not in the estimate.
+ */
+const TEXT_SAFETY = 1.02;
+
+function textWidth(text: string, sizePx: number, weight: Weight): number {
+  return measuredWidth(text, sizePx, weight) * TEXT_SAFETY;
+}
 
 // ---------------------------------------------------------------------------
 // Text measuring and word wrap

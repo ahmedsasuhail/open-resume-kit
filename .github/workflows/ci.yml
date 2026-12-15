@@ -22,3 +22,8 @@ jobs:
         run: |
           cp data/resume.example.json data/resume.json
           npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Check the page estimate against real Chromium
+        run: npm run calibrate
+      - name: Export the example as a one-page PDF
+        run: npm run pdf
