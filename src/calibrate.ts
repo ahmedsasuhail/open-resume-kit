@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { loadFontCss } from "./fonts.node.ts";
 import { renderResume } from "./render";
+import { textWidth } from "./metrics";
 import { estimateHeight, parseResume, type Resume } from "./schema";
 
 const WORDS = (
@@ -118,6 +119,22 @@ try {
       const e = estimateHeight(resume).parts;
       const names = ["header", "summary", "experience", "skills", "bottom"] as const;
       // measured.parts skips the hidden warning banner? It is outside #page, so the five children match the parts.
+      // Real unwrapped width of every bullet against the width the estimate assumes.
+      const widths = await page.evaluate(() =>
+        [...document.querySelectorAll("li")].map((li) => {
+          const probe = document.createElement("span");
+          probe.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap";
+          probe.textContent = li.textContent;
+          li.parentElement!.appendChild(probe);
+          const width = probe.getBoundingClientRect().width;
+          probe.remove();
+          return { text: li.textContent ?? "", width };
+        }),
+      );
+      const ratios = widths.map((w) => w.width / textWidth(w.text, 13, 400));
+      console.log(
+        `    bullet width real/estimate: min ${Math.min(...ratios).toFixed(4)}, max ${Math.max(...ratios).toFixed(4)}`,
+      );
       names.forEach((part, i) => {
         const delta = e[part] - (measured.parts[i] ?? 0);
         if (Math.abs(delta) > 0.5)
