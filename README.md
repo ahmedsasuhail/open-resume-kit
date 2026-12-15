@@ -2,7 +2,7 @@
 
 **Your resume, exactly one page, every time.** Drop in a JSON file and get a clean, ATS-friendly A4 resume. Too long or broken? It tells you what to fix before you ever see a bad page.
 
-One template. No server, no UI (yet). HTML now, PDF next (see `ROADMAP.md`).
+One template. No server, no UI (yet). HTML and PDF. A UI and an API are planned (see `ROADMAP.md`).
 
 ## Quick start
 
@@ -13,7 +13,11 @@ Needs Node 22 or newer.
     npm run build
     # open dist/resume.html in a browser
 
-To get a PDF for now: open `dist/resume.html`, print, destination "Save as PDF", paper A4, margins None. A PDF export command is planned.
+For a PDF, install Chromium once, then export:
+
+    npx playwright install chromium
+    npm run pdf
+    # writes out/resume.pdf
 
 ## Your data
 
@@ -37,6 +41,8 @@ If anything is wrong, the build prints every problem and writes nothing. Exit co
 | ----------------------------------- | --------------------------------------------------------- |
 | `npm run build`                     | Validate `data/resume.json` and write `dist/resume.html`  |
 | `npm run build -- in.json out.html` | Same, with your own paths                                 |
+| `npm run pdf`                       | Write `out/resume.pdf` (one page, selectable text)        |
+| `npm run calibrate`                 | Check the page estimate against real Chromium             |
 | `npm test`                          | Run the tests                                             |
 | `npm run typecheck`                 | TypeScript check                                          |
 | `npm run schema`                    | Regenerate `schema/resume.schema.json`                    |

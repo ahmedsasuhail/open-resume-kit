@@ -2,7 +2,7 @@
 
 Status key: [x] done, [ ] to do. Always keep one phase marked "current".
 
-## V1: local, no UI (CURRENT)
+## V1: local, no UI (done, owner check open)
 
 Goal: a working local tool and a clean repo.
 
@@ -16,14 +16,15 @@ Goal: a working local tool and a clean repo.
 
 Done when: owner runs `npm run build` on their real data and the page looks right.
 
-## V2: PDF export
+## V2: PDF export (CURRENT)
 
 Goal: `npm run pdf` writes `out/resume.pdf`.
 
-- Use Playwright with Chromium. A4, print backgrounds on, fonts already embedded.
-- Fail if the PDF has more than one page (check the page count).
-- Add a **calibration check** in a test or script: render the example data and a near-maximum data file in Chromium, compare the real height with `estimateHeight()`, and fail if the estimate is lower than the real height.
-- Output names: `out/<name>.pdf`. `out/` is gitignored.
+- [x] Playwright with Chromium. A4, print backgrounds on, fonts already embedded (`npm run pdf`)
+- [x] Fails unless the PDF has exactly one page
+- [x] **Calibration check** (`npm run calibrate`): example plus four generated near-maximum resumes, fails if the estimate is lower than the real height. Runs in CI.
+- [x] Output `out/resume.pdf` by default, or a path you give. `out/` is gitignored
+- [ ] Output names from the person and role (small extension, later)
 
 Done when: PDF is one page, text is selectable, fonts look the same as the HTML.
 

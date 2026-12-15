@@ -8,8 +8,7 @@ open-resume-kit turns one JSON file into one validated, one-page A4 resume (HTML
 
 ## Where to look
 
-- Current work and build steps: `docs/V1-PLAN.md`
-- Long-term plan and status: `ROADMAP.md`
+- Status and next phases: `ROADMAP.md`. V1 build history: `docs/V1-PLAN.md`
 - How the page budget and the pure core work, and how to recalibrate: `docs/ARCHITECTURE.md`
 - Template design tokens: `docs/DESIGN.md` (reference PNG and rendered HTML in `design/`)
 - Example data (fictional, committed): `data/resume.example.json`
@@ -17,11 +16,13 @@ open-resume-kit turns one JSON file into one validated, one-page A4 resume (HTML
 - Why things are the way they are: `docs/DECISIONS.md`
 - License: `LICENSE` (PolyForm Noncommercial 1.0.0). Personal and noncommercial use only. Do not change it or add code under another license.
 
-## Commands (available once the starter code is in the repo)
+## Commands
 
 - `npm install` (Node 22, see `.nvmrc`)
 - `npm run build`: read `data/resume.json`, validate, write `dist/resume.html`, print page fill. Custom paths: `npm run build -- <input.json> <output.html>`
 - `npm test`. One file: `npx tsx --test src/schema.test.ts`
+- `npm run pdf`: validate, then write `out/resume.pdf` with Chromium. Fails if the PDF is not exactly one page. Needs `npx playwright install chromium` once.
+- `npm run calibrate`: compare the page estimate with real Chromium. Run after any template CSS change.
 - `npm run typecheck`
 - `npm run schema`: write `schema/resume.schema.json`
 - `npm run format` / `npm run format:check`
@@ -48,4 +49,4 @@ open-resume-kit turns one JSON file into one validated, one-page A4 resume (HTML
 
 ## Status
 
-Phase: setup, then V1 (local, no UI, no PDF, no API, no Pages). The starter code is not in the repo yet. See `docs/V1-PLAN.md`.
+Phase: V1 is merged (local, no UI, no PDF, no API, no Pages). Open item: the owner verifies `npm run build` on their real data. Next: V2 PDF export, see `ROADMAP.md`. `docs/V1-PLAN.md` is the history of the V1 steps.
