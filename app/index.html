@@ -21,21 +21,6 @@
         </button>
         <button id="view-preview" type="button" role="tab" aria-selected="false" class="view">Preview</button>
       </div>
-
-      <div class="modes" role="tablist" aria-label="Editing mode">
-        <button type="button" role="tab" aria-selected="true" class="mode active">Edit as JSON</button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected="false"
-          class="mode"
-          disabled
-          title="Field-by-field editing is planned"
-        >
-          Edit fields <em>soon</em>
-        </button>
-      </div>
-
       <div class="actions">
         <button id="load" type="button">Open…</button>
         <button id="example" type="button">Example</button>
@@ -47,14 +32,30 @@
     </header>
 
     <main class="split">
-      <section class="pane editor-pane" aria-label="JSON editor">
+      <section class="pane editor-pane" aria-label="Editor" data-mode="fields">
         <div class="pane-head">
-          <span class="pane-title">resume.json</span>
+          <div class="modes" role="tablist" aria-label="Editing mode">
+            <button id="mode-fields" type="button" role="tab" aria-selected="true" class="mode active">
+              <span class="wide">Edit fields</span><span class="narrow">Fields</span>
+            </button>
+            <button id="mode-json" type="button" role="tab" aria-selected="false" class="mode">
+              <span class="wide">Edit as JSON</span><span class="narrow">JSON</span>
+            </button>
+          </div>
           <span class="head-tools">
             <button id="wrap" type="button" class="toggle" aria-pressed="true" title="Wrap long lines">Wrap</button>
             <span id="status" class="chip" role="status"></span>
           </span>
         </div>
+        <div id="notice" class="notice" role="alert" hidden></div>
+        <div id="fields-bar" class="fields-bar">
+          <span class="fill">
+            <span id="meter-label-2"></span>
+            <span class="meter"><span id="meter-bar-2"></span></span>
+          </span>
+          <button id="first-problem" type="button" class="link" hidden>Go to first problem</button>
+        </div>
+        <div id="fields" class="fields"></div>
         <div class="editor wrap" id="editor">
           <pre id="gutter" aria-hidden="true"></pre>
           <div id="mirror" aria-hidden="true"></div>

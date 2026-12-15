@@ -40,7 +40,8 @@ Goal: edit data and see the resume change live, with all checks.
 - [x] Preview zoom bar: minus, plus, percentage and Fit (25% to 200%). Ctrl or Cmd + scroll also zooms, which covers a laptop trackpad pinch. Hold the left mouse button and drag to move around the page (grab cursor). Pinch on a touch screen is not built yet
 - [x] Invalid data is never previewed as if it were fine: the preview is covered and Print is disabled
 - [x] Buttons: load file, load example, download JSON, print / save as PDF (browser print dialog)
-- [ ] "Edit fields" mode: a form with one input per field, shown as the primary mode. "Edit as JSON" stays as the advanced mode. The mode switch is already in the top bar (disabled, marked "soon")
+- [x] "Edit fields" mode: a form with one input per field, the default mode. Add, remove and reorder roles, bullets, skills, certifications and education. Character counters and item limits come from the schema. Problems show under the field. "Edit as JSON" stays as the advanced mode, and both edit the same data
+- [ ] Form extras: drag to reorder, undo, and a way to keep the page one line shorter (for example "shorten this bullet" hints)
 - [ ] Download PDF from the UI through the V2 exporter (needs a small local server, so it waits for V4)
 
 Done when: invalid data cannot be previewed as if it were fine, and fixing it updates the preview at once.

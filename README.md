@@ -26,7 +26,7 @@ For a PDF, install Chromium once, then export:
     npm run pdf
     # writes out/resume.pdf
 
-Or edit as JSON in the browser, with live preview and checks (field-by-field editing is planned):
+Or edit in the browser, with live preview and checks. "Edit fields" is a form with one input per field; "Edit as JSON" is for power users:
 
     npm run dev
     # open http://127.0.0.1:5173
