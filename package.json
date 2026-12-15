@@ -1,0 +1,14 @@
+{
+  "name": "open-resume-kit",
+  "version": "0.1.0",
+  "description": "JSON in, validated, one-page A4 resume out",
+  "private": true,
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ahmedsasuhail/open-resume-kit.git"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
