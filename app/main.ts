@@ -13,7 +13,6 @@ import { locate, parsePath, syntaxErrorOffset } from "./locate";
 const STORAGE_KEY = "open-resume-kit:json";
 /** Wait this long after the last keystroke before reloading the preview. Checks and the meter stay instant. */
 const PREVIEW_DELAY_MS = 150;
-const LINE_HEIGHT = 20;
 const PAGE_WIDTH_WITH_MARGINS = 842;
 const PAGE_HEIGHT_WITH_MARGINS = 1171;
 
@@ -80,7 +79,10 @@ function setMeter(total: number | null, limit: number) {
     return;
   }
   const fill = total / limit;
-  meterLabel.textContent = `${Math.round(fill * 100)}% of the page (${Math.round(total)} of ${limit} px)`;
+  const detail = document.createElement("span");
+  detail.className = "detail";
+  detail.textContent = ` (${Math.round(total)} of ${limit} px)`;
+  meterLabel.replaceChildren(`${Math.round(fill * 100)}% of the page`, detail);
   meterBar.style.width = `${Math.min(fill, 1) * 100}%`;
   meterBar.className = fill > 1 ? "over" : fill > 0.95 ? "warn" : "";
 }
@@ -89,11 +91,13 @@ function setMeter(total: number | null, limit: number) {
 function jumpTo(start: number, end: number) {
   editor.focus();
   editor.setSelectionRange(start, end);
-  const top = (lineOf(start) - 1) * LINE_HEIGHT;
+  // The line height is 20 px on a desktop and 24 px on a phone (see style.css).
+  const top = (lineOf(start) - 1) * parseFloat(getComputedStyle(editor).lineHeight);
   editor.scrollTop = Math.max(0, top - editor.clientHeight / 3);
 }
 
 function showProblems(list: string[]) {
+  $("view-edit").dataset.count = String(list.length);
   problems.hidden = list.length === 0;
   problemsTitle.textContent = `${list.length} problem${list.length === 1 ? "" : "s"} (click one to jump to it)`;
   errors.replaceChildren(
@@ -197,13 +201,35 @@ function fail(list: string[]) {
 // ---------------------------------------------------------------------------
 
 const sheet = $("sheet");
+let actualSize = false;
 function fitPreview() {
-  const scale = Math.min(1, sheet.parentElement!.clientWidth / PAGE_WIDTH_WITH_MARGINS);
+  const fit = Math.min(1, sheet.parentElement!.clientWidth / PAGE_WIDTH_WITH_MARGINS);
+  const scale = actualSize ? 1 : fit;
   sheet.style.transform = `scale(${scale})`;
   sheet.style.width = `${PAGE_WIDTH_WITH_MARGINS * scale}px`;
   sheet.style.height = `${PAGE_HEIGHT_WITH_MARGINS * scale}px`;
 }
 new ResizeObserver(fitPreview).observe($("desk"));
+
+const zoomButton = $<HTMLButtonElement>("zoom");
+zoomButton.addEventListener("click", () => {
+  actualSize = !actualSize;
+  zoomButton.textContent = actualSize ? "Fit" : "100%";
+  fitPreview();
+});
+
+// On a narrow screen only one pane shows at a time.
+function showView(view: "edit" | "preview") {
+  document.body.dataset.view = view;
+  for (const name of ["edit", "preview"] as const) {
+    const tab = $(`view-${name}`);
+    tab.classList.toggle("active", name === view);
+    tab.setAttribute("aria-selected", String(name === view));
+  }
+}
+$("view-edit").addEventListener("click", () => showView("edit"));
+$("view-preview").addEventListener("click", () => showView("preview"));
+showView("edit");
 
 // ---------------------------------------------------------------------------
 // Buttons and files

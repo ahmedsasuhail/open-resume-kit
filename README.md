@@ -9,7 +9,7 @@
 
 One template. HTML and PDF. A UI and an API are planned (see `ROADMAP.md`).
 
-**Try it in your browser:** https://ahmedsasuhail.github.io/open-resume-kit/ (the editor runs entirely in your browser; nothing is uploaded).
+**Try it in your browser:** https://ahmedsasuhail.github.io/open-resume-kit/ (the editor runs entirely in your browser; nothing is uploaded; it works on phones too).
 
 ## Quick start
 
