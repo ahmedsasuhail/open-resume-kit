@@ -16,7 +16,7 @@ Goal: a working local tool and a clean repo.
 
 Done when: owner runs `npm run build` on their real data and the page looks right.
 
-## V2: PDF export (CURRENT)
+## V2: PDF export (done)
 
 Goal: `npm run pdf` writes `out/resume.pdf`.
 
@@ -28,15 +28,19 @@ Goal: `npm run pdf` writes `out/resume.pdf`.
 
 Done when: PDF is one page, text is selectable, fonts look the same as the HTML.
 
-## V3: local UI
+## V3: local UI (CURRENT)
 
 Goal: edit data and see the resume change live, with all checks.
 
-- Vite app, run locally (`npm run dev`).
-- JSON editor first (form later). Live preview in an iframe using `renderResume`.
-- Validation runs in the browser with the **same** `parseResume`. Show errors next to the field path and a **page-fill meter** (estimate vs limit).
-- Buttons: load file, download JSON, download PDF (calls V2 or the browser print).
-  Done when: invalid data cannot be previewed as if it were fine, and fixing it updates the preview at once.
+- [x] Vite app, run locally (`npm run dev`)
+- [x] "Edit as JSON" mode: editor with line numbers, Format, drag and drop. Live preview in an iframe using `renderResume`. The preview reloads 150 ms after the last keystroke, and not at all if the page did not change
+- [x] Validation in the browser with the **same** `parseResume`. Problems list the field path, and clicking one jumps to that place in the JSON. Page-fill meter (estimate vs limit)
+- [x] Invalid data is never previewed as if it were fine: the preview is covered and Print is disabled
+- [x] Buttons: load file, load example, download JSON, print / save as PDF (browser print dialog)
+- [ ] "Edit fields" mode: a form with one input per field, shown as the primary mode. "Edit as JSON" stays as the advanced mode. The mode switch is already in the top bar (disabled, marked "soon")
+- [ ] Download PDF from the UI through the V2 exporter (needs a small local server, so it waits for V4)
+
+Done when: invalid data cannot be previewed as if it were fine, and fixing it updates the preview at once.
 
 ## V4: API and MCP
 

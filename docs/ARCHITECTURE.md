@@ -8,6 +8,7 @@ JSON file -> `parseResume()` (Zod schema, text rules, date rules, page budget) -
 
 - **Pure core** (no `node:` imports, runs in Node and in a browser): `src/schema.ts`, `src/metrics.ts`, `src/render.ts`, `src/format.ts`.
 - **Node shell**: `src/build.ts` (CLI, file IO), `src/fonts.node.ts` (reads woff2 files and returns `@font-face` CSS), `src/generate-schema.ts` (writes the JSON Schema), `src/pdf.ts` (HTML to PDF with Playwright and Chromium), `src/pdf-pages.ts` (counts PDF pages), `src/calibrate.ts` (estimate vs real Chromium).
+- **Browser app** (`app/`, built with Vite, local only): `app/main.ts` imports the pure core (`parseResume`, `estimateHeight`, `renderResume`) and nothing from Node. Fonts are served as files by Vite instead of base64. The preview is an iframe with `srcdoc`, scaled to fit. Checks and the page-fill meter run on every keystroke (about a millisecond). The iframe reloads only 150 ms after the last keystroke, and only if the generated HTML changed. `app/locate.ts` maps an error path such as `experience[0].bullets[2]` to a place in the JSON text, so problems can be clicked.
 - A test fails if a pure file imports a `node:` module. Future UI and API code import the pure core only.
 
 ## Page budget

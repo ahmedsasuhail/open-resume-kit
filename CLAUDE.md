@@ -12,6 +12,7 @@ open-resume-kit turns one JSON file into one validated, one-page A4 resume (HTML
 - How the page budget and the pure core work, and how to recalibrate: `docs/ARCHITECTURE.md`
 - Template design tokens: `docs/DESIGN.md` (reference PNG and rendered HTML in `design/`)
 - Example data (fictional, committed): `data/resume.example.json`
+- Brand: `docs/BRAND.md`, files in `assets/brand/`. Do not edit or recolour the logo files.
 - Rules for writing resume JSON: `docs/CONTENT-GUIDELINES.md`
 - Why things are the way they are: `docs/DECISIONS.md`
 - License: `LICENSE` (PolyForm Noncommercial 1.0.0). Personal and noncommercial use only. Do not change it or add code under another license.
@@ -23,6 +24,7 @@ open-resume-kit turns one JSON file into one validated, one-page A4 resume (HTML
 - `npm test`. One file: `npx tsx --test src/schema.test.ts`
 - `npm run pdf`: validate, then write `out/resume.pdf` with Chromium. Fails if the PDF is not exactly one page. Needs `npx playwright install chromium` once.
 - `npm run calibrate`: compare the page estimate with real Chromium. Run after any template CSS change.
+- `npm run dev`: local editor at http://127.0.0.1:5173 (JSON editor, live preview, validation, page-fill meter). `npm run build:app` bundles it.
 - `npm run typecheck`
 - `npm run schema`: write `schema/resume.schema.json`
 - `npm run format` / `npm run format:check`
@@ -30,7 +32,7 @@ open-resume-kit turns one JSON file into one validated, one-page A4 resume (HTML
 
 ## Hard rules
 
-1. `src/schema.ts`, `src/metrics.ts` and `src/render.ts` stay **pure**: no `node:` imports. Node-only code goes in `*.node.ts` files and `build.ts`.
+1. `src/schema.ts`, `src/metrics.ts`, `src/render.ts` and `src/format.ts` stay **pure** (the browser app in `app/` imports them): no `node:` imports. Node-only code goes in `*.node.ts` files and `build.ts`.
 2. The Zod schema is the single source of truth. Do not duplicate rules elsewhere.
 3. **One page only.** Never weaken a limit or the page check to make data pass. Ask the owner first.
 4. **No personal data in git.** Real data lives only in the ignored `data/resume.json` and `data/jobs/`. Do not read those files unless asked, and never copy their content into commits, docs, tests or issues.
@@ -49,4 +51,4 @@ open-resume-kit turns one JSON file into one validated, one-page A4 resume (HTML
 
 ## Status
 
-Phase: V1 is merged (local, no UI, no PDF, no API, no Pages). Open item: the owner verifies `npm run build` on their real data. Next: V2 PDF export, see `ROADMAP.md`. `docs/V1-PLAN.md` is the history of the V1 steps.
+Phase: V1 and V2 are merged. V3 (local UI) is in progress. Open item: the owner verifies `npm run build` on their real data. Later phases (API/MCP, Pages demo, per-job workflow) are in `ROADMAP.md`. `docs/V1-PLAN.md` is the history of the V1 steps.
