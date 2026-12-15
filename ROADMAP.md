@@ -56,7 +56,7 @@ Goal: let Claude (and scripts) use the kit.
 Goal: a public, free deployment of the editor using **fictional sample data only**.
 
 - [x] The example data is a fictional person (Jordan Rivera). Keep it that way
-- [x] `.github/workflows/deploy.yml` builds `app/` and publishes it to GitHub Pages on every push to `main`. The real data never enters the workflow
+- [x] `.github/workflows/deploy.yml` builds `app/` and publishes it to GitHub Pages. It runs only when the owner starts it from the Actions tab. The real data never enters the workflow
 - [x] Repository is public (Pages needs it on a free account)
 - [ ] Short notice on the page that text is kept in the browser's local storage only
 - [ ] Optional: a custom domain

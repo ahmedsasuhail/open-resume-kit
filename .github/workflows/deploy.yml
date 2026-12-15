@@ -1,11 +1,9 @@
 name: Deploy editor to GitHub Pages
 
-# Publishes the local editor (app/) as a static site on every push to main.
-# Only the committed example data is used. Real resume data never enters this workflow.
+# Publishes the local editor (app/) as a static site. Manual only: run it from the Actions tab
+# (choose the main branch). Only the committed example data is used. Real resume data never enters this workflow.
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
