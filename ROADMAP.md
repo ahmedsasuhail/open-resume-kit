@@ -32,17 +32,21 @@ Done when: PDF is one page, text is selectable, fonts look the same as the HTML.
 
 Goal: edit data and see the resume change live, with all checks.
 
-- [x] Vite app, run locally (`npm run dev`)
-- [x] "Edit as JSON" mode: editor with line numbers, Format, drag and drop. Live preview in an iframe using `renderResume`. The preview reloads 150 ms after the last keystroke, and not at all if the page did not change
-- [x] Validation in the browser with the **same** `parseResume`. Problems list the field path, and clicking one jumps to that place in the JSON. Page-fill meter (estimate vs limit)
-- [x] Mobile layout: Edit / Preview tabs on screens up to 900 px, problem count on the Edit tab, 40 px tap targets
-- [x] Word wrap in the editor, on by default, with a Wrap toggle (the choice is remembered). Line numbers follow wrapped lines
-- [x] Preview zoom bar: minus, plus, percentage and Fit (25% to 200%). Ctrl or Cmd + scroll also zooms, which covers a laptop trackpad pinch. Hold the left mouse button and drag to move around the page (grab cursor). Pinch on a touch screen is not built yet
-- [x] Invalid data is never previewed as if it were fine: the preview is covered and Print is disabled
-- [x] Buttons: load file, load example, download JSON, print / save as PDF (browser print dialog)
-- [x] "Edit fields" mode: a form with one input per field, the default mode. Add, remove and reorder roles, bullets, skills, certifications and education. Character counters and item limits come from the schema. Problems show under the field. "Edit as JSON" stays as the advanced mode, and both edit the same data
-- [ ] Form extras: drag to reorder, undo, and a way to keep the page one line shorter (for example "shorten this bullet" hints)
-- [ ] Download PDF from the UI through the V2 exporter (needs a small local server, so it waits for V4)
+- [x] Vite app, run locally (`npm run dev`) and deployed to GitHub Pages
+- [x] **Form** view (default): one input per field, add, remove and reorder, character counters from the schema, plain-language problems under the field
+- [x] **JSON** view: colour-coded JSON with line numbers and word wrap (a Wrap button), click a problem to jump to it, drag and drop a file
+- [x] Both views edit the same data and stay in sync
+- [x] Live preview in an iframe using `renderResume`, reloaded 150 ms after the last keystroke and not at all if the page did not change
+- [x] Invalid data is never previewed as if it were fine: the preview is covered and Save as PDF is disabled
+- [x] Page-fill meter, zoom bar (25% to 200%, Ctrl or Cmd + scroll), drag to pan
+- [x] Mobile layout: Edit / Preview tabs, 40 px tap targets, menus that stay on screen
+- [x] Light top bar in the brand palette, with **Import JSON**, a **Tools** menu (load example, format JSON, restore last working version) and a **Save** menu (Save as PDF, Download as JSON)
+- [x] **Restore last working version**: the last text that passed every check is kept, so a broken edit never leaves you stuck
+- [x] Welcome note on first load (free to use, a nudge to star the repo, tips and quirks), reopened with the ? button
+- [x] GitHub link, credits and the local-storage notice
+- [x] Spaces and line breaks are tidied by the schema instead of reported
+- [ ] Form extras: drag to reorder, undo, and per-field "shorten this" hints when the page is over
+- [ ] Download PDF directly from the UI through the V2 exporter (needs a small local server, so it waits for V4)
 
 Done when: invalid data cannot be previewed as if it were fine, and fixing it updates the preview at once.
 
@@ -62,7 +66,7 @@ Goal: a public, free deployment of the editor using **fictional sample data only
 - [x] The example data is a fictional person (Jordan Rivera). Keep it that way
 - [x] `.github/workflows/deploy.yml` builds `app/` and publishes it to GitHub Pages. It runs only when the owner starts it from the Actions tab. The real data never enters the workflow
 - [x] Repository is public (Pages needs it on a free account)
-- [ ] Short notice on the page that text is kept in the browser's local storage only
+- [x] Notice that text is kept in the browser's local storage only (in the welcome note and the README)
 - [ ] Optional: a custom domain
 
 ## V6: custom data with the chat assistant

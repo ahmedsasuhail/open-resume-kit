@@ -24,7 +24,7 @@ open-resume-kit turns one JSON file into one validated, one-page A4 resume (HTML
 - `npm test`. One file: `npx tsx --test src/schema.test.ts`
 - `npm run pdf`: validate, then write `out/resume.pdf` with Chromium. Fails if the PDF is not exactly one page. Needs `npx playwright install chromium` once.
 - `npm run calibrate`: compare the page estimate with real Chromium. Run after any template CSS change.
-- `npm run dev`: local editor at http://127.0.0.1:5173 (JSON editor, live preview, validation, page-fill meter). `npm run build:app` bundles it.
+- `npm run dev`: local editor at http://127.0.0.1:5173 (Form and JSON views, live preview, validation, page-fill meter). `npm run build:app` bundles it.
 - `npm run typecheck`
 - `npm run schema`: write `schema/resume.schema.json`
 - `npm run format` / `npm run format:check`
