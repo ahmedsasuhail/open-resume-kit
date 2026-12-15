@@ -79,7 +79,7 @@ describe("shape", () => {
 describe("text rules", () => {
   it("rejects control characters", () => {
     const data = sample();
-    data.summary = `${data.summary}\n`;
+    data.summary = `${data.summary}\u0007`; // the "bell" character is invisible but not whitespace
     assertRejected(data, "summary", "hidden characters");
   });
 
@@ -107,10 +107,24 @@ describe("text rules", () => {
     assertRejected(data, "experience[0].bullets[0]", "longer than 40");
   });
 
-  it("rejects extra spaces", () => {
+  it("tidies spaces and line breaks instead of reporting them", () => {
     const data = sample();
-    data.experience[0].bullets[0] = "Built a thing  with a double space inside it";
-    assertRejected(data, "experience[0].bullets[0]", "extra spaces");
+    data.experience[0].bullets[0] = "  Built a thing  with extra\n spaces and a line break inside it \t";
+    data.basics.email = "  jordan.rivera@example.com ";
+    data.basics.name = "  Jordan   Rivera ";
+    const result = parseResume(data);
+    assert.equal(result.ok, true, result.ok ? "" : result.errors.join("\n"));
+    if (result.ok) {
+      assert.equal(result.data.experience[0]!.bullets[0], "Built a thing with extra spaces and a line break inside it");
+      assert.equal(result.data.basics.email, "jordan.rivera@example.com");
+      assert.equal(result.data.basics.name, "Jordan Rivera");
+    }
+  });
+
+  it("counts the length after tidying", () => {
+    const data = sample();
+    data.experience[0].bullets[0] = "x ".repeat(80) + "      ";
+    assert.equal(parseResume(data).ok, true);
   });
 
   it("enforces length limits", () => {

@@ -142,13 +142,16 @@ const FORBIDDEN = new RegExp(
 );
 const MAX_WORD = 40;
 
+/** Spaces, tabs and line breaks around and inside a text are cleaned up, not reported: "  a   b\n" becomes "a b". */
+const tidy = (value: string): string => value.replace(/\s+/g, " ").trim();
+
 function text(max: number, min = 1) {
   return z
     .string()
+    .overwrite(tidy)
     .min(min, min === 1 ? "must not be empty" : `must be at least ${min} characters`)
     .max(max, `must be at most ${max} characters`)
     .refine((s) => !FORBIDDEN.test(s), "must not contain emoji, hidden characters, < or >")
-    .refine((s) => s === s.trim() && !/ {2}/.test(s), "must not have extra spaces at the start, end or middle")
     .refine(
       (s) => ![...s.split(" ")].some((w) => [...w].length > MAX_WORD),
       `must not contain a word longer than ${MAX_WORD} characters`,
@@ -157,6 +160,7 @@ function text(max: number, min = 1) {
 
 const month = z
   .string()
+  .overwrite(tidy)
   .regex(/^(19[5-9]\d|20\d{2}|21\d{2})-(0[1-9]|1[0-2])$/, "must be a month in the form YYYY-MM, for example 2022-03");
 
 const year = z
@@ -167,11 +171,13 @@ const year = z
 
 const linkedinUrl = z
   .string()
+  .overwrite(tidy)
   .regex(/^https:\/\/(www\.)?linkedin\.com\/in\/[A-Za-z0-9_%.-]+\/?$/, "must be a https://linkedin.com/in/<name> link")
   .max(100);
 
 const githubUrl = z
   .string()
+  .overwrite(tidy)
   .regex(/^https:\/\/(www\.)?github\.com\/[A-Za-z0-9_.-]+\/?$/, "must be a https://github.com/<name> link")
   .max(100);
 
@@ -185,9 +191,13 @@ const basicsSchema = z.strictObject({
   location: text(50),
   email: z
     .string()
+    .overwrite(tidy)
     .max(80, "must be at most 80 characters")
     .regex(/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/, "must be a valid email address"),
-  phone: z.string().regex(/^\+?[0-9][0-9 ()-]{5,24}$/, "must be a phone number such as +351 910 000 000"),
+  phone: z
+    .string()
+    .overwrite(tidy)
+    .regex(/^\+?[0-9][0-9 ()-]{5,24}$/, "must be a phone number such as +351 910 000 000"),
   linkedin: linkedinUrl.optional(),
   github: githubUrl.optional(),
 });
