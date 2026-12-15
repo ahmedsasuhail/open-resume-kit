@@ -37,7 +37,7 @@ Goal: edit data and see the resume change live, with all checks.
 - [x] Validation in the browser with the **same** `parseResume`. Problems list the field path, and clicking one jumps to that place in the JSON. Page-fill meter (estimate vs limit)
 - [x] Mobile layout: Edit / Preview tabs on screens up to 900 px, problem count on the Edit tab, 40 px tap targets
 - [x] Word wrap in the editor, on by default, with a Wrap toggle (the choice is remembered). Line numbers follow wrapped lines
-- [x] Preview zoom bar: minus, plus, percentage and Fit (25% to 200%). Ctrl or Cmd + scroll also zooms, which covers a laptop trackpad pinch. Pinch on a touch screen is not built yet
+- [x] Preview zoom bar: minus, plus, percentage and Fit (25% to 200%). Ctrl or Cmd + scroll also zooms, which covers a laptop trackpad pinch. Hold the left mouse button and drag to move around the page (grab cursor). Pinch on a touch screen is not built yet
 - [x] Invalid data is never previewed as if it were fine: the preview is covered and Print is disabled
 - [x] Buttons: load file, load example, download JSON, print / save as PDF (browser print dialog)
 - [ ] "Edit fields" mode: a form with one input per field, shown as the primary mode. "Edit as JSON" stays as the advanced mode. The mode switch is already in the top bar (disabled, marked "soon")
