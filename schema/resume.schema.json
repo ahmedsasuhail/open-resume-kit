@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "basics": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
+        },
+        "phone": {
+          "type": "string",
+          "pattern": "^\\+?[0-9][0-9 ()-]{5,24}$"
+        },
+        "linkedin": {
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^https:\\/\\/(www\\.)?linkedin\\.com\\/in\\/[A-Za-z0-9_%.-]+\\/?$"
+        },
+        "github": {
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^https:\\/\\/(www\\.)?github\\.com\\/[A-Za-z0-9_.-]+\\/?$"
+        }
+      },
+      "required": [
+        "name",
+        "title",
+        "location",
+        "email",
+        "phone"
+      ],
+      "additionalProperties": false
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 40,
+      "maxLength": 300
+    },
+    "experience": {
+      "minItems": 1,
+      "maxItems": 6,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "company": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "location": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "start": {
+            "type": "string",
+            "pattern": "^(19[5-9]\\d|20\\d{2}|21\\d{2})-(0[1-9]|1[0-2])$"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(19[5-9]\\d|20\\d{2}|21\\d{2})-(0[1-9]|1[0-2])$"
+              },
+              {
+                "type": "string",
+                "const": "Present"
+              }
+            ]
+          },
+          "bullets": {
+            "minItems": 1,
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 170
+            }
+          }
+        },
+        "required": [
+          "title",
+          "company",
+          "location",
+          "start",
+          "end",
+          "bullets"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "skills": {
+      "minItems": 1,
+      "maxItems": 6,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30
+          },
+          "items": {
+            "minItems": 1,
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 30
+            }
+          }
+        },
+        "required": [
+          "label",
+          "items"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "certifications": {
+      "minItems": 1,
+      "maxItems": 4,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          }
+        },
+        "required": [
+          "name",
+          "description"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "education": {
+      "minItems": 1,
+      "maxItems": 2,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "degree": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "school": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 1950,
+            "maximum": 2100
+          },
+          "end": {
+            "type": "integer",
+            "minimum": 1950,
+            "maximum": 2100
+          }
+        },
+        "required": [
+          "degree",
+          "school",
+          "start",
+          "end"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "basics",
+    "summary",
+    "experience",
+    "skills",
+    "certifications",
+    "education"
+  ],
+  "additionalProperties": false
+}

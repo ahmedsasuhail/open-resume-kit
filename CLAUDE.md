@@ -36,7 +36,7 @@ open-resume-kit turns one JSON file into one validated, one-page A4 resume (HTML
 5. Template CSS and the budget constants in `schema.ts` are coupled. Changing CSS means recheck the constants (and `metrics.ts` if fonts change). Update `docs/DESIGN.md` in the same commit.
 6. `FORBIDDEN` in `schema.ts` is built with `new RegExp("...")` and escaped `\\uXXXX` strings on purpose. Do not turn it into a regex literal with raw characters (U+2028 breaks the source).
 7. Ask before adding dependencies, and before changing any validation limit.
-8. Work on a feature branch, never commit straight to `main`. Pushing feature branches is allowed. Never force-push, never merge to `main`, never enable GitHub Pages, and never change the remote or repo visibility without the owner's say-so. Show the owner a short summary and test steps before each commit. After pushing a branch, open a pull request right away (`gh pr create`, base `main`) with a short summary and test steps. Do not add `Co-Authored-By` lines to commits or "Generated with" lines to pull requests.
+8. Work on a feature branch, never commit straight to `main`. Pushing feature branches is allowed. Never force-push, never merge to `main`, never enable GitHub Pages, and never change the remote or repo visibility without the owner's say-so. Show the owner a short summary and test steps before each commit. After pushing a branch, open a pull request right away (`gh pr create`, base `main`) with a short summary and test steps.
 
 ## Working style
 
